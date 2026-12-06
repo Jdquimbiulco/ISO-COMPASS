@@ -64,7 +64,7 @@ export const standardsSeedData = ({
       "category": "OVERVIEW",
       "targetAudience": "VSEs, clientes, evaluadores y redactores de normas",
       "purpose": "Estandarizar la terminología técnica empleada a lo largo de toda la familia de normas.",
-      "introduction": "Esta parte unifica la semántica y definiciones operativas de términos como Producto de Trabajo, Tarea, Rol, Verificación, Validación y Perfil, asegurando un entendimiento común entre clientes y desarrolladores.",
+      "introduction": "La edición 2024 de la Parte 1-2 reemplaza el vocabulario previo y unifica de forma transversal los términos técnicos empleados en toda la serie ISO/IEC 29110. Establece definiciones operativas precisas para conceptos clave como Entidad Muy Pequeña (VSE), Producto de Trabajo, Actividad, Tarea, Rol, Línea Base, Verificación y Validación, evitando ambigüedades contractuales entre clientes, equipos de ingeniería, evaluadores y proveedores de herramientas (ISO/IEC, 2024b; Laporte, 2016).",
       "officialUrl": "https://www.iso.org/standard/85338.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -115,7 +115,7 @@ export const standardsSeedData = ({
       "category": "FRAMEWORK",
       "targetAudience": "Productores de normas, organismos de normalización y VSEs avanzadas",
       "purpose": "Definir las reglas y estructura para crear y especializar perfiles de ciclo de vida.",
-      "introduction": "Establece el marco conceptual que sustenta la creación de perfiles genéricos y específicos, indicando cómo derivar guías de ingeniería a partir de normas como ISO/IEC/IEEE 12207 e ISO/IEC/IEEE 15288.",
+      "introduction": "Define la arquitectura normativa y las reglas metodológicas para construir, documentar y especializar perfiles de ciclo de vida orientados a VSEs. Explica cómo derivar subconjuntos coherentes de procesos desde estándares internacionales extensos como ISO/IEC/IEEE 12207 (ciclo de vida del software) e ISO/IEC/IEEE 15288 (ciclo de vida de sistemas), organizando el Grupo de Perfiles Genéricos en cuatro niveles progresivos sin perder trazabilidad ni rigor técnico (ISO/IEC, 2015; Laporte, 2016).",
       "officialUrl": "https://www.iso.org/standard/62731.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -527,7 +527,7 @@ export const standardsSeedData = ({
       "category": "GUIDELINES",
       "targetAudience": "VSEs consolidadas que buscan sostenibilidad, optimización continua e innovación",
       "purpose": "Incorporar prácticas de mejora continua de procesos, innovación y gestión del conocimiento del negocio.",
-      "introduction": "El perfil superior de la serie para VSEs. Orienta a la micro y pequeña empresa hacia la excelencia operativa y la competitividad internacional a largo plazo.",
+      "introduction": "Constituye el cuarto y máximo nivel de madurez del grupo de perfiles genéricos para VSEs que ya dominan el Perfil Intermedio y buscan consolidarse como negocios sostenibles y competitivos. Incorpora prácticas de gestión estratégica, reutilización sistemática de activos de software, medición cuantitativa para la mejora continua, retención de talento humano y continuidad del negocio frente a contingencias (ISO/IEC, 2018b; Laporte, 2016).",
       "officialUrl": "https://www.iso.org/standard/65923.html",
       "accessType": "FREE",
       "sections": [
