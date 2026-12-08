@@ -88,7 +88,8 @@ export class AuthService {
   }
 
   /**
-   * Obtiene la sesión activa. La cuenta demostrativa solo se usa en desarrollo.
+   * Obtiene la sesión activa. Sin cookie válida devuelve un invitado de solo lectura
+   * (nunca una cuenta administradora, tampoco en desarrollo).
    */
   static getCurrentSession(): SessionUser {
     try {
@@ -97,15 +98,7 @@ export class AuthService {
     } catch {
       // En pre-renderizado estático cookies() puede no estar disponible
     }
-    if (process.env.NODE_ENV === 'production') {
-      return { id: 'guest', name: 'Sin sesión', email: '', role: 'CONSULTANT' };
-    }
-    return {
-      id: FALLBACK_USERS[0].id,
-      name: FALLBACK_USERS[0].name,
-      email: FALLBACK_USERS[0].email,
-      role: FALLBACK_USERS[0].role,
-    };
+    return { id: 'guest', name: 'Sin sesión', email: '', role: 'CONSULTANT' };
   }
 
   /**

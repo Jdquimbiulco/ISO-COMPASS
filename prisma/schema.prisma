@@ -5,7 +5,9 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Carga las relaciones con JOIN en una sola consulta SQL (evita 8-11 idas y vueltas por página).
+  previewFeatures = ["relationJoins"]
 }
 
 // ----------------------------------------------------

@@ -3,7 +3,7 @@ import { ChecklistItem } from '@/components/evaluations/checklist-item';
 import { EvaluationForm } from '@/components/evaluations/evaluation-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AuthService } from '@/services/auth.service';
-import { EvaluationData, getEvaluationUser } from '@/services/evaluation.service';
+import { EvaluationData, getEvaluationContext } from '@/services/evaluation.service';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,8 +13,13 @@ export default async function EvaluacionesPage({ searchParams }: {
   searchParams: { norma?: string; evaluacion?: string };
 }) {
   const heading = <h1 className="text-2xl font-bold">Listas de verificación y evaluaciones</h1>;
-  const user = await getEvaluationUser();
-  if (!user) {
+  const session = AuthService.getAuthenticatedSession();
+  const sessionCanEdit = session ? AuthService.getPermissions(session.role).canEditEvaluations : false;
+  const [context, sessionOptions] = await Promise.all([
+    getEvaluationContext(searchParams.evaluacion, searchParams.norma),
+    sessionCanEdit ? EvaluationData.getOptions() : undefined,
+  ]);
+  if (!context) {
     return (
       <div className="space-y-3">
         {heading}
@@ -23,13 +28,9 @@ export default async function EvaluacionesPage({ searchParams }: {
     );
   }
 
+  const { user, evaluations, evaluation } = context;
   const canEdit = AuthService.getPermissions(user.role).canEditEvaluations;
-  const evaluations = await EvaluationData.list(user, searchParams.norma);
-  const selected = searchParams.evaluacion ?? evaluations[0]?.id;
-  const [evaluation, options] = await Promise.all([
-    selected ? EvaluationData.get(user, selected) : undefined,
-    canEdit ? EvaluationData.getOptions() : undefined,
-  ]);
+  const options = canEdit ? sessionOptions ?? await EvaluationData.getOptions() : undefined;
   const responseByItem = new Map(evaluation?.responses.map((response) => [response.itemId, response]));
 
   return (

@@ -3,9 +3,9 @@ import { AuthService, createSessionToken, FALLBACK_USERS } from '@/services/auth
 import { getRolePermissions } from '@/core/rbac';
 
 export async function GET() {
-  const user = AuthService.getCurrentSession();
-  const permissions = getRolePermissions(user.role);
-  return NextResponse.json({ user, permissions });
+  const user = AuthService.getAuthenticatedSession();
+  if (!user) return NextResponse.json({ user: null, permissions: null });
+  return NextResponse.json({ user, permissions: getRolePermissions(user.role) });
 }
 
 export async function POST(request: Request) {

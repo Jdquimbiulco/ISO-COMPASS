@@ -69,13 +69,14 @@ export default function AdminPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [families, setFamilies] = useState<AdminFamily[]>([]);
   const [standards, setStandards] = useState<AdminStandard[]>([]);
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [permissions, setPermissions] = useState<Permissions>({
-    role: 'ADMIN',
-    roleLabel: 'Administrador (GP / Configuración)',
-    canManageUsers: true,
-    canManageFamiliesAndStandards: true,
-    canEditEvaluations: true,
-    canReadLibraryAndReports: true,
+    role: 'CONSULTANT',
+    roleLabel: 'Sin sesión',
+    canManageUsers: false,
+    canManageFamiliesAndStandards: false,
+    canEditEvaluations: false,
+    canReadLibraryAndReports: false,
   });
   const [dataSource, setDataSource] = useState<string>('SUPABASE_POSTGRES');
   const [loading, setLoading] = useState<boolean>(true);
@@ -119,6 +120,8 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin');
       const data = await res.json();
+      setAuthenticated(res.status !== 401);
+      if (res.status === 401) return;
       if (data.users) setUsers(data.users);
       if (data.families) setFamilies(data.families);
       if (data.standards) setStandards(data.standards);
@@ -319,6 +322,18 @@ export default function AdminPage() {
   };
 
   const isAdmin = permissions.canManageUsers && permissions.canManageFamiliesAndStandards;
+
+  if (authenticated === false) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-3">
+        <h1 className="text-2xl font-bold">Administración</h1>
+        <p>
+          <Link href="/login" className="text-brand-700 underline dark:text-brand-300">Inicia sesión</Link> con una cuenta
+          administradora para gestionar usuarios, familias y normas.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">

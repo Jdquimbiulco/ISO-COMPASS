@@ -1,46 +1,78 @@
-import { ComplianceCalculationResult, GapItem } from '@/core/types';
+import { EvaluationReport, ReportItem, buildGapCsv } from '@/core/report-builder';
+import type { ResponseValue } from '@/core/types';
+import { EvaluationData, getEvaluationResults } from '@/services/evaluation.service';
+import { generateEvaluationExcel } from '@/services/report-excel';
+import { generateEvaluationPdf } from '@/services/report-pdf';
 
-export interface EvaluationReportData {
-  organizationName: string;
-  teamSize: number;
-  targetProfile: string;
-  standardCode: string;
-  standardTitle: string;
-  evaluatorName: string;
-  evaluationDate: string;
-  results: ComplianceCalculationResult;
-  gaps: GapItem[];
-}
+export type LoadedEvaluation = NonNullable<Awaited<ReturnType<typeof EvaluationData.get>>>;
+
+export type ReportFormat = 'pdf' | 'xlsx' | 'csv';
+
+export const REPORT_CONTENT_TYPES: Record<ReportFormat, string> = {
+  pdf: 'application/pdf',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  csv: 'text/csv; charset=utf-8',
+};
 
 export class ReportsService {
-  /**
-   * Prepara los datos formateados para exportación a Excel / CSV.
-   */
-  static generateExcelMatrix(report: EvaluationReportData) {
-    const headerInfo = [
-      ['SISTEMA ISO-COMPASS - REPORTE DE EVALUACIÓN ISO/IEC 29110'],
-      ['Organización evaluada:', report.organizationName],
-      ['Perfil Objetivo:', report.targetProfile],
-      ['Norma aplicada:', `${report.standardCode} - ${report.standardTitle}`],
-      ['Evaluador responsable:', report.evaluatorName],
-      ['Fecha de evaluación:', report.evaluationDate],
-      ['Cumplimiento global:', `${report.results.percentage}%`],
-      ['Estado oficial asignado:', `${report.results.statusLabel} (${report.results.interpretation})`],
-      [],
-      ['MATRIZ DE BRECHAS Y PLAN DE MEJORA IDENTIFICADO'],
-      ['Código Ítem', 'Enunciado de la Práctica', 'Valor', 'Prioridad', 'Producto de Trabajo Esperado', 'Rol Responsable', 'Acción Recomendada']
-    ];
+  /** Convierte una evaluación cargada desde la base de datos en el modelo de reporte (M6). */
+  static buildReport(evaluation: LoadedEvaluation, generatedAt = new Date()): EvaluationReport {
+    const { compliance, processes, gaps } = getEvaluationResults(evaluation);
+    const responses = new Map(evaluation.responses.map((response) => [response.itemId, response]));
+    const items: ReportItem[] = evaluation.standard.sections.flatMap((section) =>
+      section.items.map((item) => {
+        const response = responses.get(item.id);
+        return {
+          sectionCode: section.code,
+          sectionName: section.name,
+          code: item.code,
+          statement: item.statement,
+          expectedDeliverable: item.expectedDeliverable,
+          targetRole: item.targetRole,
+          value: response?.value as ResponseValue | undefined,
+          assignedRole: response?.assignedRole,
+          observations: response?.observations,
+        };
+      })
+    );
 
-    const gapRows = report.gaps.map((g) => [
-      g.itemCode,
-      g.statement,
-      g.value === 'NC' ? 'No cumple' : 'Cumple parcialmente',
-      g.priority,
-      g.expectedDeliverable,
-      g.targetRole,
-      g.suggestedAction,
-    ]);
+    return {
+      evaluationId: evaluation.id,
+      organization: {
+        name: evaluation.organization.name,
+        teamSize: evaluation.organization.teamSize,
+        targetProfile: evaluation.organization.targetProfile,
+      },
+      standard: {
+        code: evaluation.standard.code,
+        title: evaluation.standard.title,
+        shortTitle: evaluation.standard.shortTitle,
+      },
+      evaluatorName: evaluation.evaluator.name,
+      evaluationDate: evaluation.evaluationDate,
+      generatedAt,
+      compliance,
+      processes,
+      gaps,
+      items,
+    };
+  }
 
-    return [...headerInfo, ...gapRows];
+  static generateExcel(report: EvaluationReport): ArrayBuffer {
+    return generateEvaluationExcel(report);
+  }
+
+  static generateCsv(report: EvaluationReport): string {
+    return buildGapCsv(report);
+  }
+
+  static generatePdf(report: EvaluationReport): ArrayBuffer {
+    return generateEvaluationPdf(report);
+  }
+
+  static generate(report: EvaluationReport, format: ReportFormat): ArrayBuffer | string {
+    if (format === 'pdf') return ReportsService.generatePdf(report);
+    if (format === 'xlsx') return ReportsService.generateExcel(report);
+    return ReportsService.generateCsv(report);
   }
 }

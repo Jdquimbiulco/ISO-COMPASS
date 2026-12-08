@@ -1,89 +1,151 @@
-'use client';
+import Link from 'next/link';
+import { FileSpreadsheet, FileText, Sheet } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatPercentage } from '@/core/report-builder';
+import { EvaluationData, getEvaluationContext } from '@/services/evaluation.service';
+import { ReportsService } from '@/services/reports.service';
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { FileSpreadsheet, FileText, Download, CheckCircle } from 'lucide-react';
-import { useState } from 'react';
+export const dynamic = 'force-dynamic';
 
-export default function ReportesPage() {
-  const [downloading, setDownloading] = useState(false);
+const dateFormat = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'America/Guayaquil' });
 
-  const handleExportCSV = () => {
-    setDownloading(true);
-    // Generar archivo CSV en el cliente
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      'Código,Práctica,Calificación,Producto Esperado,Rol\n' +
-      'GP.1,Revisión Enunciado del trabajo,Cumple,Plan del proyecto,GP\n' +
-      'GP.2,Plan del proyecto aprobado,Cumple,Plan aprobado,GP\n' +
-      'GP.6,Solicitudes de cambio,No cumple,Registro de cambios,GP\n' +
-      'IS.3,Matriz de trazabilidad,Cumple parcialmente,Diseño de software,DIS\n' +
-      'IS.4,Pruebas unitarias automatizadas,Cumple parcialmente,Resultados de pruebas,PR\n';
+const DOWNLOADS = [
+  {
+    format: 'pdf',
+    title: 'Reporte formal en PDF',
+    description: 'Membrete de la ESPE, datos de la evaluación, resultado, cumplimiento por proceso, matriz de brechas y firmas.',
+    icon: FileText,
+  },
+  {
+    format: 'xlsx',
+    title: 'Matriz en Excel',
+    description: 'Libro con tres hojas: resumen, matriz de brechas y detalle de los ítems con responsables y observaciones.',
+    icon: FileSpreadsheet,
+  },
+  {
+    format: 'csv',
+    title: 'Matriz de brechas en CSV',
+    description: 'Archivo de texto UTF-8 compatible con Excel, hojas de cálculo y herramientas de análisis.',
+    icon: Sheet,
+  },
+] as const;
 
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'Reporte_ISO29110_AndesTech.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setDownloading(false);
-  };
+export default async function ReportesPage({ searchParams }: { searchParams: { evaluacion?: string } }) {
+  const heading = (
+    <div>
+      <h1 className="text-2xl font-bold">Reportes de resultados</h1>
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        Descarga el estado de cumplimiento y la matriz de brechas de una evaluación.
+      </p>
+    </div>
+  );
+
+  const context = await getEvaluationContext(searchParams.evaluacion);
+  if (!context) {
+    return (
+      <div className="space-y-3">
+        {heading}
+        <p><Link href="/login" className="text-brand-700 underline dark:text-brand-300">Inicia sesión</Link> para descargar reportes.</p>
+      </div>
+    );
+  }
+
+  const { user, evaluations, evaluation, selected } = context;
+  if (!evaluation) {
+    return (
+      <div className="space-y-3">
+        {heading}
+        <p>{selected ? 'Esta evaluación no está disponible.' : 'Todavía no hay evaluaciones para reportar.'}</p>
+        <Link href="/evaluaciones" className="text-brand-700 underline dark:text-brand-300">Ir a evaluaciones</Link>
+      </div>
+    );
+  }
+
+  const report = ReportsService.buildReport(evaluation);
+  const { compliance } = report;
+  const graded = compliance.compliantCount + compliance.partiallyCompliantCount
+    + compliance.nonCompliantCount + compliance.notApplicableCount;
+  const highPriority = report.gaps.filter((gap) => gap.priority === 'ALTA').length;
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-          M6. Generación de Reportes Formales de Resultados
-        </h1>
-        <p className="text-sm text-gray-500">
-          Exporta el estado de conformidad, matriz de brechas y firmas para auditoría o evaluación.
-        </p>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        {heading}
+        <Link
+          href={`/tablero?evaluacion=${encodeURIComponent(evaluation.id)}`}
+          className="rounded border px-3 py-2 text-sm font-medium"
+        >
+          Ver tablero
+        </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="hover:border-brand-300 transition-colors">
-          <CardHeader>
-            <div className="h-10 w-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center mb-2">
-              <FileText className="h-5 w-5" />
-            </div>
-            <CardTitle>Exportar Dictamen en PDF</CardTitle>
-            <CardDescription>
-              Documento formal con membrete institucional de la ESPE, fecha, evaluador responsable y tabla de brechas.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              variant="default"
-              className="w-full bg-red-600 hover:bg-red-700"
-              onClick={() => alert('Generando PDF formal con membrete ESPE...')}
+      {evaluations.length > 1 && (
+        <nav aria-label="Elegir evaluación del reporte" className="flex flex-wrap gap-2">
+          {evaluations.map((entry) => (
+            <Link
+              key={entry.id}
+              href={`/reportes?evaluacion=${encodeURIComponent(entry.id)}`}
+              aria-current={entry.id === evaluation.id ? 'page' : undefined}
+              className="rounded border px-3 py-2 text-sm aria-[current=page]:border-brand-600 aria-[current=page]:bg-brand-50 dark:aria-[current=page]:bg-brand-950"
             >
-              <Download className="mr-2 h-4 w-4" /> Descargar PDF Oficial
-            </Button>
-          </CardContent>
-        </Card>
+              {entry.organization.name} · {entry.standard.shortTitle} · {dateFormat.format(entry.evaluationDate)}
+            </Link>
+          ))}
+        </nav>
+      )}
 
-        <Card className="hover:border-emerald-300 transition-colors">
-          <CardHeader>
-            <div className="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2">
-              <FileSpreadsheet className="h-5 w-5" />
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">{evaluation.organization.name}</CardTitle>
+          <CardDescription>
+            ISO/IEC {evaluation.standard.code} · {evaluation.standard.shortTitle} · Evaluador: {report.evaluatorName} · {dateFormat.format(evaluation.evaluationDate)}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <dt className="text-gray-600 dark:text-gray-400">Cumplimiento</dt>
+              <dd className="text-2xl font-bold text-brand-700 dark:text-brand-300">{formatPercentage(compliance.percentage)}</dd>
             </div>
-            <CardTitle>Exportar Matriz a Hoja de Cálculo</CardTitle>
-            <CardDescription>
-              Archivo en formato CSV / Excel compatible con auditorías de datos, fórmulas y análisis tabular.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              variant="default"
-              className="w-full bg-emerald-600 hover:bg-emerald-700"
-              onClick={handleExportCSV}
-              disabled={downloading}
-            >
-              <Download className="mr-2 h-4 w-4" /> Descargar Excel / CSV
-            </Button>
-          </CardContent>
-        </Card>
+            <div>
+              <dt className="text-gray-600 dark:text-gray-400">Estado</dt>
+              <dd className="mt-1"><Badge>{compliance.statusLabel}</Badge></dd>
+            </div>
+            <div>
+              <dt className="text-gray-600 dark:text-gray-400">Ítems evaluados</dt>
+              <dd className="text-2xl font-bold">{graded} / {compliance.totalItems}</dd>
+            </div>
+            <div>
+              <dt className="text-gray-600 dark:text-gray-400">Brechas</dt>
+              <dd className="text-2xl font-bold">{report.gaps.length}</dd>
+              <dd className="text-xs text-gray-600 dark:text-gray-400">{highPriority} de prioridad alta</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {DOWNLOADS.map(({ format, title, description, icon: Icon }) => (
+          <Card key={format} className="flex flex-col">
+            <CardHeader>
+              <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <CardTitle className="text-base">{title}</CardTitle>
+              <CardDescription>{description}</CardDescription>
+            </CardHeader>
+            <CardContent className="mt-auto">
+              <a
+                href={`/api/reportes/${encodeURIComponent(evaluation.id)}?formato=${format}`}
+                download
+                className="inline-flex w-full items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+              >
+                Descargar {format.toUpperCase()}
+              </a>
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpen, CheckSquare, Compass, Layers3, Workflow } from 'lucide-react';
+import { UserMenu } from '@/components/layout/user-menu';
+import { AuthService } from '@/services/auth.service';
 import styles from './home.module.css';
 
 const modules = [
@@ -24,6 +26,9 @@ const modules = [
 ];
 
 export default function HomePage() {
+  // Solo lee la cookie firmada: no consulta la base, así Inicio carga al instante.
+  const user = AuthService.getAuthenticatedSession();
+
   return (
     <div className={styles.site}>
       <header className={styles.header}>
@@ -37,9 +42,13 @@ export default function HomePage() {
             <Link href="/evaluaciones">Evaluaciones</Link>
             <Link href="/tablero">Tablero</Link>
           </nav>
-          <Link href="/login" className={styles.access}>
-            Iniciar sesión <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+          {user ? (
+            <UserMenu user={user} />
+          ) : (
+            <Link href="/login" className={styles.access}>
+              Iniciar sesión <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </header>
 

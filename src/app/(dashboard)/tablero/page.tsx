@@ -2,14 +2,14 @@ import Link from 'next/link';
 import { ComplianceCharts } from '@/components/evaluations/compliance-charts';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { EvaluationData, getEvaluationResults, getEvaluationUser } from '@/services/evaluation.service';
+import { EvaluationData, getEvaluationContext, getEvaluationResults } from '@/services/evaluation.service';
 
 export const dynamic = 'force-dynamic';
 
 export default async function TableroPage({ searchParams }: { searchParams: { evaluacion?: string } }) {
   const heading = <h1 className="text-2xl font-bold">Tablero de cumplimiento</h1>;
-  const user = await getEvaluationUser();
-  if (!user) {
+  const context = await getEvaluationContext(searchParams.evaluacion);
+  if (!context) {
     return (
       <div className="space-y-3">
         {heading}
@@ -18,9 +18,7 @@ export default async function TableroPage({ searchParams }: { searchParams: { ev
     );
   }
 
-  const evaluations = await EvaluationData.list(user);
-  const selected = searchParams.evaluacion ?? evaluations[0]?.id;
-  const evaluation = selected ? await EvaluationData.get(user, selected) : null;
+  const { user, evaluations, evaluation, selected } = context;
   if (!evaluation) {
     return (
       <div className="space-y-3">
@@ -71,12 +69,20 @@ export default async function TableroPage({ searchParams }: { searchParams: { ev
           {heading}
           <p className="text-sm text-gray-600 dark:text-gray-400">{evaluation.organization.name} · {evaluation.standard.shortTitle}</p>
         </div>
-        <Link
-          className="rounded border px-3 py-2 text-sm font-medium"
-          href={`/evaluaciones?norma=${encodeURIComponent(evaluation.standard.code)}&evaluacion=${encodeURIComponent(evaluation.id)}#checklist`}
-        >
-          Ver lista de verificación
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            className="rounded border px-3 py-2 text-sm font-medium"
+            href={`/evaluaciones?norma=${encodeURIComponent(evaluation.standard.code)}&evaluacion=${encodeURIComponent(evaluation.id)}#checklist`}
+          >
+            Ver lista de verificación
+          </Link>
+          <Link
+            className="rounded bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+            href={`/reportes?evaluacion=${encodeURIComponent(evaluation.id)}`}
+          >
+            Descargar reporte
+          </Link>
+        </div>
       </div>
       {evaluations.length > 1 && (
         <nav aria-label="Cambiar evaluación del tablero" className="flex flex-wrap gap-2">

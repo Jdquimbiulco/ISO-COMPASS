@@ -4,7 +4,10 @@ import { AuthService, DEVELOPMENT_PASSWORD } from '@/services/auth.service';
 import { getRolePermissions, UserRole } from '@/core/rbac';
 
 export async function GET() {
-  const session = AuthService.getCurrentSession();
+  const session = AuthService.getAuthenticatedSession();
+  if (!session) {
+    return NextResponse.json({ authenticated: false, error: 'Inicia sesión con una cuenta administradora.' }, { status: 401 });
+  }
   const permissions = getRolePermissions(session.role);
   if (!permissions.canManageUsers && !permissions.canManageFamiliesAndStandards) {
     return NextResponse.json({ session, permissions, error: 'Se requiere una cuenta administradora.' }, { status: 403 });
@@ -20,7 +23,10 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = AuthService.getCurrentSession();
+    const session = AuthService.getAuthenticatedSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Inicia sesión con una cuenta administradora.' }, { status: 401 });
+    }
     const permissions = getRolePermissions(session.role);
 
     if (!permissions.canManageUsers && !permissions.canManageFamiliesAndStandards) {

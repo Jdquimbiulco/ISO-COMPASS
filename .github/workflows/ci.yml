@@ -24,7 +24,7 @@ jobs:
       - name: 2. Configurar entorno Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: 3. Instalar dependencias
@@ -33,7 +33,7 @@ jobs:
       - name: 4. Generar Cliente de Prisma
         run: npx prisma generate
 
-      - name: 5. Ejecutar Pruebas Unitarias Automatizadas (Cálculo ISO 29110)
+      - name: 5. Ejecutar pruebas unitarias y de integración (cálculo, reportes, catálogo y RBAC)
         run: npm test
 
       - name: 6. Compilar proyecto Next.js (Build Verification)

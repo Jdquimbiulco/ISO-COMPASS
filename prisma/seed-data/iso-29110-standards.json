@@ -262,14 +262,14 @@
     },
     {
       "code": "29110-4-1",
-      "title": "Especificaciones de perfiles de software",
+      "title": "Ingeniería de sistemas y software — Perfiles de ciclo de vida para entidades muy pequeñas (VSE) — Parte 4-1: Ingeniería de software — Especificaciones de perfil: Grupo de perfiles genéricos",
       "shortTitle": "Especificaciones de Perfil (2018)",
       "edition": "2018",
       "category": "SPECIFICATIONS",
-      "targetAudience": "Líderes de calidad, analistas y desarrolladores",
-      "purpose": "Detallar los requisitos normativos ('qué hacer') de los perfiles genéricos de software.",
-      "introduction": "Define el conjunto normativo mandatorio que una organización debe implementar para declarar conformidad con cada uno de los cuatro perfiles de software.",
-      "officialUrl": "https://www.iso.org/standard/62733.html",
+      "targetAudience": "Organismos de certificación, evaluadores, líderes de calidad y equipos de VSEs que buscan demostrar conformidad formal con un perfil de software",
+      "purpose": "Fijar los requisitos normativos (el \"qué hacer\") que una VSE debe cumplir para declararse conforme con los perfiles del grupo genérico de software.",
+      "introduction": "A diferencia de las guías de la serie 5, que explican cómo aplicar las prácticas, la Parte 4-1 es el documento normativo del grupo de perfiles genéricos: reúne los requisitos verificables que un auditor contrasta al evaluar a una VSE. Sus requisitos se obtienen seleccionando y recortando elementos de procesos de ISO/IEC/IEEE 12207 y de productos de información de ISO/IEC/IEEE 15289 desde la perspectiva de un único proyecto, de modo que la entidad no tenga que adoptar esas normas completas. La segunda edición (2018) reemplaza a la de 2011, fue confirmada en su revisión de 2024 y es la referencia contra la que se certifica la conformidad, siempre acompañada de su guía de gestión e ingeniería correspondiente, por ejemplo la del Perfil Básico (ISO/IEC, 2018a).",
+      "officialUrl": "https://www.iso.org/standard/67223.html",
       "accessType": "ISO_PAID",
       "sections": [
         {
@@ -850,14 +850,14 @@
     },
     {
       "code": "29110-5-1-3",
-      "title": "Guía de gestión e ingeniería del Perfil Intermedio",
+      "title": "Ingeniería de sistemas y software — Perfiles de ciclo de vida para entidades muy pequeñas (VSE) — Parte 5-1-3: Ingeniería de software — Guía de gestión e ingeniería: Grupo de perfiles genéricos — Perfil Intermedio",
       "shortTitle": "Perfil Intermedio (2017)",
       "edition": "2017",
       "category": "GUIDELINES",
-      "targetAudience": "VSEs en crecimiento que gestionan simultáneamente múltiples proyectos de software",
-      "purpose": "Añadir capacidades organizacionales para balancear recursos y gestionar riesgos en múltiples proyectos.",
-      "introduction": "El Perfil Intermedio extiende el Perfil Básico introduciendo gestión de cartera de proyectos, aseguramiento de la calidad independiente y mediciones cuantitativas para la toma de decisiones.",
-      "officialUrl": "https://www.iso.org/standard/65922.html",
+      "targetAudience": "VSEs que ya dominan el Perfil Básico y ejecutan varios proyectos en paralelo con más de un equipo de trabajo, desarrollando software no crítico",
+      "purpose": "Guiar a la VSE en la coordinación de varios proyectos simultáneos, añadiendo gestión del negocio, adquisición a proveedores y control de calidad a nivel organizacional.",
+      "introduction": "Cuando una VSE deja de trabajar en un solo proyecto y empieza a sostener varios a la vez, la planificación aislada por proyecto ya no basta. El Perfil Intermedio parte de la guía del Perfil Básico y la amplía: modifica o agrega procesos, tareas, roles y productos de trabajo para cubrir cuatro frentes, que son la gestión del negocio, la gestión de proyectos, la implementación de software y la adquisición. En la práctica esto significa repartir personas y recursos entre proyectos, revisar la calidad de los procesos de forma independiente, aprovechar mediciones y lecciones aprendidas, y administrar los acuerdos con proveedores. Presupone que el lector conoce el Perfil Básico y aplica a software no crítico; el informe técnico de 2017 se encuentra en revisión para convertirse en Norma Internacional (ISO/IEC, 2017).",
+      "officialUrl": "https://www.iso.org/standard/69603.html",
       "accessType": "FREE",
       "sections": [
         {
@@ -952,14 +952,14 @@
     },
     {
       "code": "29110-5-3",
-      "title": "Guía de prestación y entrega de servicios de TI para VSEs",
+      "title": "Ingeniería de sistemas y software — Perfiles de ciclo de vida para entidades muy pequeñas (VSE) — Parte 5-3: Guía de prestación de servicios",
       "shortTitle": "Servicios de TI (2018)",
       "edition": "2018",
       "category": "GUIDELINES",
-      "targetAudience": "VSEs dedicadas al soporte, infraestructura y operación de servicios tecnológicos",
-      "purpose": "Adaptar las mejores prácticas de gestión de servicios (estilo ISO/IEC 20000) al contexto de pequeñas empresas.",
-      "introduction": "Ofrece directrices para VSEs cuyo giro de negocio no es solo desarrollar software, sino mantener, hospedar y operar servicios informáticos con acuerdos de nivel de servicio (SLA).",
-      "officialUrl": "https://www.iso.org/standard/65924.html",
+      "targetAudience": "VSEs que prestan servicios de TI (soporte, operación, hospedaje o mantenimiento), ya sea como proveedor interno de su organización o como proveedor comercial externo",
+      "purpose": "Orientar a la VSE para prestar servicios de TI de forma controlada, con acuerdos de nivel de servicio (SLA), atención de incidentes y una relación formal con el cliente.",
+      "introduction": "No todas las VSEs viven de desarrollar software: muchas mantienen, operan o dan soporte a servicios tecnológicos. Para ellas, la Parte 5-3 organiza la prestación del servicio en cuatro procesos: Gobernanza, que fija la dirección y los compromisos del servicio; Control del Servicio, que planifica y vigila su entrega y su disponibilidad; Relación con el Servicio, que gestiona los acuerdos y los niveles pactados con el cliente; e Incidentes del Servicio, que registra y resuelve las interrupciones. Las guías de software y de sistemas de la serie remiten a esta parte cuando la VSE quiere ofrecer servicios después de que el cliente acepta el producto. La guía debe adaptarse a cada organización, y la numeración de sus procesos solo sirve para identificarlos, no para imponer un orden (ISO/IEC, 2018b).",
+      "officialUrl": "https://www.iso.org/standard/69049.html",
       "accessType": "FREE",
       "sections": [
         {
@@ -1054,14 +1054,14 @@
     },
     {
       "code": "29110-5-6-1",
-      "title": "Guía de ingeniería de sistemas — Perfil de Entrada y Perfil Básico",
+      "title": "Ingeniería de sistemas y software — Perfiles de ciclo de vida para entidades muy pequeñas (VSE) — Partes 5-6-1 y 5-6-2: Ingeniería de sistemas — Guía de gestión e ingeniería: Perfil de Entrada y Perfil Básico",
       "shortTitle": "Ingeniería de Sistemas (2015/2014)",
       "edition": "2015/2014",
       "category": "GUIDELINES",
-      "targetAudience": "VSEs que desarrollan productos ciberfísicos (hardware + software embebido o IoT)",
-      "purpose": "Orientar la ingeniería de sistemas multidisciplinarios en equipos pequeños.",
-      "introduction": "Aborda los desafíos de proyectos integrados donde el software interactúa estrechamente con componentes mecánicos, eléctricos o electrónicos, adaptando las fases de integración y verificación conjunta.",
-      "officialUrl": "https://www.iso.org/standard/62734.html",
+      "targetAudience": "VSEs que desarrollan sistemas que combinan hardware, software y otros elementos (productos ciberfísicos, IoT o sistemas embebidos) no críticos",
+      "purpose": "Trasladar el enfoque de perfiles de la serie a la ingeniería de sistemas, para que equipos pequeños integren y verifiquen sistemas compuestos por hardware y software.",
+      "introduction": "Estas dos guías aplican la lógica de la serie a proyectos en los que el producto final no es solo software, sino un sistema donde el código convive con componentes electrónicos, mecánicos o de comunicaciones. La Parte 5-6-1 (2015) cubre el Perfil de Entrada, pensado para entidades que inician o tienen proyectos muy pequeños, y la Parte 5-6-2 (2014) cubre el Perfil Básico, orientado a un único proyecto con un solo equipo. Ambas toman como base los procesos de ciclo de vida de sistemas de ISO/IEC/IEEE 15288 y ponen el acento en definir las interfaces entre elementos, integrar el sistema por etapas y verificarlo y validarlo como un todo. Están dirigidas a desarrollos no críticos y ambas se encuentran en proceso de revisión para publicarse como Normas Internacionales (ISO/IEC, 2014, 2015).",
+      "officialUrl": "https://www.iso.org/standard/66342.html",
       "accessType": "FREE",
       "sections": [
         {

@@ -64,11 +64,16 @@ export class EvaluationData {
     });
   }
 
-  static async get(user: SessionUser, id: string) {
+  /** Sin `id`, devuelve la evaluación más reciente visible (el mismo orden que `list`). */
+  static async get(user: SessionUser, id?: string, standardCode?: string) {
     const evaluation = await prisma.evaluation.findFirst({
-      where: { id, ...visibleEvaluations(user) },
+      where: id
+        ? { id, ...visibleEvaluations(user) }
+        : { ...visibleEvaluations(user), standard: standardCode ? { code: standardCode } : undefined },
+      orderBy: [{ evaluationDate: 'desc' }, { id: 'asc' }],
       include: {
         organization: true,
+        evaluator: { select: { name: true } },
         standard: {
           include: {
             sections: {

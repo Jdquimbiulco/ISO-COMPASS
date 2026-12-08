@@ -1,6 +1,8 @@
 import { PrismaClient, Role, StandardCategory, AccessType } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
+import { calculateCompliance } from '../src/core/compliance-calculator';
+import type { ResponseValue } from '../src/core/types';
 
 const prisma = new PrismaClient();
 
@@ -129,7 +131,106 @@ async function main() {
   });
 
   console.log(`Organización de ejemplo registrada: ${sampleOrg.name}`);
+
+  // 4. Evaluación demostrativa completa de AndesTech (67 tareas del Perfil Básico)
+  await seedDemoEvaluation();
   console.log('¡Carga de datos iniciales completada con éxito!');
+}
+
+interface DemoEvaluationFile {
+  evaluationId: string;
+  organizationId: string;
+  standardCode: string;
+  evaluatorEmail: string;
+  evaluationDate: string;
+  notes: string;
+  responses: Array<{
+    code: string;
+    value: ResponseValue;
+    assignedRole: string;
+    observations: string;
+    evidence?: { type: 'LINK'; title: string; url: string };
+  }>;
+}
+
+/**
+ * Carga la evaluación demostrativa de AndesTech. Es idempotente: al repetir el seed
+ * se restablecen las calificaciones del archivo y no se duplican las evidencias.
+ */
+async function seedDemoEvaluation() {
+  const dataPath = path.join(__dirname, 'seed-data', 'andestech-evaluation.json');
+  const demo: DemoEvaluationFile = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+
+  const evaluator = await prisma.user.findUnique({ where: { email: demo.evaluatorEmail }, select: { id: true } });
+  const standard = await prisma.standard.findUnique({
+    where: { code: demo.standardCode },
+    select: {
+      id: true,
+      sections: { select: { code: true, items: { select: { id: true, code: true } } } },
+    },
+  });
+  if (!evaluator || !standard) {
+    console.warn('No se cargó la evaluación demostrativa: falta el evaluador o la norma en la base de datos.');
+    return;
+  }
+
+  // Solo las secciones vigentes (GP.1…IS.6); se ignoran las secciones heredadas "GP" e "IS".
+  const items = new Map(
+    standard.sections
+      .filter((section) => section.code !== 'GP' && section.code !== 'IS')
+      .flatMap((section) => section.items.map((item) => [item.code, item.id] as const))
+  );
+  const missing = demo.responses.filter((response) => !items.has(response.code)).map((response) => response.code);
+  if (missing.length) throw new Error(`La evaluación demostrativa contiene ítems inexistentes: ${missing.join(', ')}`);
+
+  const evaluationDate = new Date(demo.evaluationDate);
+  await prisma.evaluation.upsert({
+    where: { id: demo.evaluationId },
+    update: { notes: demo.notes },
+    create: {
+      id: demo.evaluationId,
+      organizationId: demo.organizationId,
+      standardId: standard.id,
+      evaluatorId: evaluator.id,
+      evaluationDate,
+      notes: demo.notes,
+    },
+  });
+
+  await prisma.$transaction(async (tx) => {
+    for (const entry of demo.responses) {
+      const itemId = items.get(entry.code)!;
+      const fields = {
+        value: entry.value,
+        observations: entry.observations,
+        assignedRole: entry.assignedRole,
+        evaluationDate,
+      };
+      const response = await tx.evaluationResponse.upsert({
+        where: { evaluationId_itemId: { evaluationId: demo.evaluationId, itemId } },
+        update: fields,
+        create: { evaluationId: demo.evaluationId, itemId, ...fields },
+      });
+      if (entry.evidence) {
+        const exists = await tx.evidence.findFirst({
+          where: { responseId: response.id, urlOrPath: entry.evidence.url },
+          select: { id: true },
+        });
+        if (!exists) {
+          await tx.evidence.create({
+            data: { responseId: response.id, type: 'LINK', title: entry.evidence.title, urlOrPath: entry.evidence.url },
+          });
+        }
+      }
+    }
+
+    const result = calculateCompliance(demo.responses, items.size);
+    await tx.evaluation.update({
+      where: { id: demo.evaluationId },
+      data: { compliancePercentage: result.percentage, status: result.status },
+    });
+    console.log(`Evaluación demostrativa registrada: ${demo.responses.length} ítems, ${result.percentage}% (${result.statusLabel}).`);
+  }, { timeout: 60000 });
 }
 
 async function createSampleAccounts() {

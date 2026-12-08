@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Shield, LogIn, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { UserMenu } from '@/components/layout/user-menu';
 
 interface HeaderUser {
   id: string;
@@ -15,21 +16,16 @@ interface HeaderUser {
 
 export function Header() {
   const router = useRouter();
-  const [user, setUser] = useState<HeaderUser>({
-    id: 'usr-admin-01',
-    name: 'Juan Quimbiulco (Administrador GP)',
-    email: 'admin@espe.edu.ec',
-    role: 'ADMIN',
-  });
+  const [user, setUser] = useState<HeaderUser | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [switching, setSwitching] = useState(false);
 
   useEffect(() => {
     fetch('/api/auth')
       .then((r) => r.json())
-      .then((data) => {
-        if (data?.user) setUser(data.user);
-      })
-      .catch(() => {});
+      .then((data) => setUser(data?.user ?? null))
+      .catch(() => setUser(null))
+      .finally(() => setLoaded(true));
   }, []);
 
   const handleQuickRoleSwitch = async (targetEmail: string) => {
@@ -51,13 +47,6 @@ export function Header() {
     }
   };
 
-  const initials = user.name
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
-
   return (
     <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-brand-100 bg-white px-4 py-2 dark:border-gray-800 dark:bg-gray-950 sm:px-6 lg:sticky lg:top-0 lg:z-10 lg:min-h-16">
       <div className="flex items-center gap-3">
@@ -77,10 +66,11 @@ export function Header() {
           <select
             aria-label="Selector de rol RBAC"
             disabled={switching}
-            value={user.email}
+            value={user?.email ?? ''}
             onChange={(e) => handleQuickRoleSwitch(e.target.value)}
             className="max-w-40 cursor-pointer rounded bg-transparent text-xs font-semibold text-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-gray-200 sm:max-w-none"
           >
+            {!user && <option value="" disabled>Sin sesión</option>}
             <option value="admin@espe.edu.ec">ADMIN (Juan Quimbiulco)</option>
             <option value="evaluador@espe.edu.ec">EVALUATOR (Ing. Evaluador)</option>
             <option value="consultor@espe.edu.ec">CONSULTANT (Solo Lectura)</option>
@@ -88,27 +78,20 @@ export function Header() {
           {switching && <RefreshCw className="h-3 w-3 animate-spin text-brand-600" />}
         </div>}
 
-        <div className="flex items-center gap-2.5 pl-3 border-l border-gray-200 dark:border-gray-800">
-          <div className="h-8 w-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs">
-            {initials}
-          </div>
-          <div className="text-left hidden sm:block">
-            <p className="text-xs font-semibold text-gray-900 dark:text-gray-100 leading-tight">
-              {user.name}
-            </p>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-mono text-brand-600 dark:text-brand-400 font-semibold">
-                {user.role}
-              </span>
-              {user.email && <>
-                <span className="text-[10px] text-gray-400">•</span>
-                <span className="text-[10px] text-gray-500">{user.email}</span>
-              </>}
-            </div>
-          </div>
-          <Link href="/login" className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-brand-200 dark:hover:bg-gray-900">
-            <LogIn className="h-4 w-4" aria-hidden="true" /> Acceso
-          </Link>
+        <div className="flex min-h-10 items-center gap-2.5 border-l border-gray-200 pl-3 dark:border-gray-800">
+          {!loaded ? null : user ? (
+            <>
+              <div className="hidden text-right sm:block">
+                <p className="text-xs font-semibold leading-tight text-gray-900 dark:text-gray-100">{user.name}</p>
+                <p className="text-[10px] font-mono font-semibold text-brand-600 dark:text-brand-400">{user.role}</p>
+              </div>
+              <UserMenu user={user} />
+            </>
+          ) : (
+            <Link href="/login" className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-brand-200 px-3 text-xs font-semibold text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-brand-200 dark:hover:bg-gray-900">
+              <LogIn className="h-4 w-4" aria-hidden="true" /> Iniciar sesión
+            </Link>
+          )}
         </div>
       </div>
     </header>
