@@ -5,8 +5,6 @@ import type { ResponseValue } from '@/core/types';
 import { prisma } from '@/lib/prisma';
 import type { SessionUser } from '@/services/auth.service';
 
-export const MAX_EVIDENCE_BYTES = 1024 * 1024;
-
 export class EvaluationError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
@@ -41,6 +39,29 @@ function activeSections<T extends { code: string; items: Array<{ id: string }> }
 }
 
 export class EvaluationData {
+  static async getOrganizationTotals(user: SessionUser, evaluationIds: string[]) {
+    const totals = { score: 0, applicableItems: 0 };
+    if (!evaluationIds.length) return totals;
+
+    const evaluations = await prisma.evaluation.findMany({
+      where: { id: { in: evaluationIds }, ...visibleEvaluations(user) },
+      select: {
+        standard: {
+          select: { code: true, sections: { select: { code: true, items: { select: { id: true } } } } },
+        },
+        responses: { select: { itemId: true, value: true } },
+      },
+    });
+    for (const { standard, responses } of evaluations) {
+      const sections = activeSections(standard.code, standard.sections, new Set(responses.map(({ itemId }) => itemId)));
+      const allowedItems = new Set(sections.flatMap(({ items }) => items.map(({ id }) => id)));
+      const result = calculateCompliance(responses.filter(({ itemId }) => allowedItems.has(itemId)), allowedItems.size);
+      totals.score += result.score;
+      totals.applicableItems += result.applicableItems;
+    }
+    return totals;
+  }
+
   static list(user: SessionUser, standardCode?: string) {
     return prisma.evaluation.findMany({
       where: { ...visibleEvaluations(user), standard: standardCode ? { code: standardCode } : undefined },
@@ -162,9 +183,21 @@ export class EvaluationData {
             },
             update: fields,
             create: { evaluationId: input.evaluationId, itemId: input.itemId, ...fields },
+            select: {
+              id: true,
+              value: true,
+              assignedRole: true,
+              observations: true,
+              evaluationDate: true,
+              evidences: { select: { id: true, type: true, title: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+            },
           });
           if (input.evidence) {
-            await tx.evidence.create({ data: { responseId: response.id, ...input.evidence } });
+            const evidence = await tx.evidence.create({
+              data: { responseId: response.id, ...input.evidence },
+              select: { id: true, type: true, title: true },
+            });
+            response.evidences.push(evidence);
           }
 
           const hasEvidence = Boolean(input.evidence) || Boolean(saved.get(input.itemId)?.hasEvidence);
@@ -175,7 +208,7 @@ export class EvaluationData {
             where: { id: input.evaluationId },
             data: { compliancePercentage: result.percentage, status: result.status },
           });
-          return { value: response.value };
+          return response;
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
       } catch (error) {
         if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2034' || attempt >= 3) {

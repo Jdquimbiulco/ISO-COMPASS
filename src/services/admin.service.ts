@@ -43,23 +43,25 @@ async function checkChecklist(tx: Prisma.TransactionClient, standardId: string) 
 }
 
 export class AdminService {
-  static async getDashboardData() {
-    const [users, families] = await Promise.all([
+  static async getDashboardData(standardId?: string) {
+    const [users, families, selectedStandard] = await Promise.all([
       prisma.user.findMany({ orderBy: { name: 'asc' }, select: publicUserFields }),
       prisma.family.findMany({
         orderBy: { code: 'asc' },
-        include: {
-          standards: {
-            orderBy: { code: 'asc' },
-            include: {
-              _count: { select: { evaluations: true } },
-              sections: { orderBy: [{ orderIndex: 'asc' }, { code: 'asc' }], include: { items: { orderBy: [{ orderIndex: 'asc' }, { code: 'asc' }] } } },
-            },
-          },
+        select: {
+          id: true, code: true, name: true, description: true,
+          standards: { orderBy: { code: 'asc' }, select: { id: true, code: true, shortTitle: true } },
         },
       }),
+      standardId ? prisma.standard.findUnique({
+        where: { id: standardId },
+        include: {
+          _count: { select: { evaluations: true } },
+          sections: { orderBy: [{ orderIndex: 'asc' }, { code: 'asc' }], include: { items: { orderBy: [{ orderIndex: 'asc' }, { code: 'asc' }] } } },
+        },
+      }) : null,
     ]);
-    return { users, families };
+    return { users, families, selectedStandard };
   }
 
   static async mutate(input: z.infer<typeof adminMutation>, actorId: string) {

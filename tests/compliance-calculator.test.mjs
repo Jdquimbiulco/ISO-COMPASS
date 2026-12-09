@@ -5,6 +5,7 @@ import { calculateCompliance } from '../src/core/compliance-calculator';
 import { evaluateComplianceStatus } from '../src/core/status-evaluator';
 import { getRolePermissions, hashPassword, verifyPassword } from '../src/core/rbac';
 import { ReportsService } from '../src/services/reports.service';
+import { loginDestination } from '../src/lib/login-navigation';
 
 test('Fórmula ISO 29110: Caso base 100% conforme', () => {
   const responses = [
@@ -102,4 +103,11 @@ test('PDF y CSV incorporan datos de la evaluación y el CSV neutraliza fórmulas
   assert.ok(csv.includes("'=DEMO"));
   assert.ok(csv.includes('29110-5-1-2'));
   assert.equal(Buffer.from(ReportsService.pdf(report)).subarray(0, 5).toString(), '%PDF-');
+});
+
+test('El login vuelve a una ruta interna y conserva la evaluación seleccionada', () => {
+  assert.equal(loginDestination('/tablero?evaluacion=demo#historial', 'EVALUATOR'), '/tablero?evaluacion=demo#historial');
+  assert.equal(loginDestination('/admin', 'CONSULTANT'), '/evaluaciones');
+  assert.equal(loginDestination('//externo.example/tablero', 'EVALUATOR'), '/evaluaciones');
+  assert.equal(loginDestination('/login?next=/tablero', 'ADMIN'), '/admin');
 });

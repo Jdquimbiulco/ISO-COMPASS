@@ -1,14 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { LogIn, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { SessionUser } from '@/services/auth.service';
 
 export function Header({ user }: { user: SessionUser | null }) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
 
@@ -22,8 +20,7 @@ export function Header({ user }: { user: SessionUser | null }) {
         body: JSON.stringify({ action: 'logout' }),
       });
       if (!response.ok) throw new Error();
-      router.replace('/login');
-      router.refresh();
+      window.location.replace('/login');
     } catch {
       setError('No se pudo cerrar la sesión. Inténtalo otra vez.');
     } finally {

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { loginHref } from '@/lib/login-navigation';
 import { AdminForm } from '@/components/admin/admin-form';
 import { AdminService } from '@/services/admin.service';
 import { AuthService } from '@/services/auth.service';
@@ -6,7 +7,7 @@ import { accessLabels, standardGroups } from '@/services/standards.service';
 
 const inputClass = 'mt-1 block w-full rounded-md border bg-background px-3 py-2';
 type Data = Awaited<ReturnType<typeof AdminService.getDashboardData>>;
-type Standard = Data['families'][number]['standards'][number];
+type Standard = NonNullable<Data['selectedStandard']>;
 type Section = Standard['sections'][number];
 type Item = Section['items'][number];
 
@@ -96,15 +97,17 @@ function ItemFields({ sectionId, item }: { sectionId: string; item?: Item }) {
 
 const detailsClass = 'space-y-3 rounded-lg border p-3 [&>summary]:cursor-pointer [&>summary]:font-semibold';
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: { norma?: string | string[] } }) {
   const user = await AuthService.getAuthenticatedSession();
-  if (!user) return <p><Link href="/login" className="underline">Inicia sesión</Link> para administrar el sistema.</p>;
+  if (!user) return <p><Link href={loginHref('/admin')} className="underline">Inicia sesión</Link> para administrar el sistema.</p>;
   if (!AuthService.getPermissions(user.role).canManageUsers) return <p>Esta sección requiere una cuenta administradora.</p>;
 
-  const { users, families } = await AdminService.getDashboardData();
+  const standardId = typeof searchParams.norma === 'string' ? searchParams.norma : undefined;
+  const { users, families, selectedStandard } = await AdminService.getDashboardData(standardId);
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <h1 className="text-2xl font-bold">Administración</h1>
+      {standardId && !selectedStandard && <p role="status">La norma solicitada ya no está disponible.</p>}
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">Usuarios</h2>
         <details className={detailsClass}><summary>Nuevo usuario</summary><UserFields actorId={user.id} /></details>
@@ -126,7 +129,7 @@ export default async function AdminPage() {
           </AdminForm>
         </details>
         {families.map((family) => (
-          <details className={detailsClass} key={family.id}>
+          <details className={detailsClass} key={family.id} open={selectedStandard?.familyId === family.id || undefined}>
             <summary>{family.name} · {family.standards.length} normas</summary>
             <details className={detailsClass}>
               <summary>Editar familia</summary>
@@ -137,19 +140,29 @@ export default async function AdminPage() {
               </AdminForm>
             </details>
             <details className={detailsClass}><summary>Nueva norma</summary><StandardFields familyId={family.id} /></details>
-            {family.standards.map((standard) => (
-              <details className={detailsClass} key={standard.id}>
-                <summary>{standard.code} · {standard.shortTitle}</summary>
-                <StandardFields standard={standard} familyId={family.id} />
-                {standard._count.evaluations ? (
-                  <p className="text-sm">{standard.sections.length} apartados. Esta norma tiene evaluaciones. Crea una nueva edición para actualizar su checklist.</p>
+            <ul className="space-y-2">
+              {family.standards.map((entry) => (
+                <li key={entry.id}>
+                  <Link href={'/admin?norma=' + encodeURIComponent(entry.id) + '#editar-norma'}
+                    aria-current={entry.id === selectedStandard?.id ? 'page' : undefined} prefetch={false} className="underline">
+                    {entry.code} · {entry.shortTitle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {selectedStandard?.familyId === family.id && (
+              <section id="editar-norma" className="space-y-3 scroll-mt-6 rounded-lg border p-3">
+                <h3 className="font-semibold">{selectedStandard.code} · {selectedStandard.shortTitle}</h3>
+                <StandardFields standard={selectedStandard} familyId={family.id} />
+                {selectedStandard._count.evaluations ? (
+                  <p className="text-sm">{selectedStandard.sections.length} apartados. Esta norma tiene evaluaciones. Crea una nueva edición para actualizar su checklist.</p>
                 ) : (
                   <>
-                    <details className={detailsClass}><summary>Nuevo apartado</summary><SectionFields standardId={standard.id} /></details>
-                    {standard.sections.map((section) => (
+                    <details className={detailsClass}><summary>Nuevo apartado</summary><SectionFields standardId={selectedStandard.id} /></details>
+                    {selectedStandard.sections.map((section) => (
                       <details className={detailsClass} key={section.id}>
                         <summary>{section.code} · {section.name}</summary>
-                        <SectionFields section={section} standardId={standard.id} />
+                        <SectionFields section={section} standardId={selectedStandard.id} />
                         <details className={detailsClass}><summary>Nuevo ítem</summary><ItemFields sectionId={section.id} /></details>
                         {section.items.map((item) => (
                           <details className={detailsClass} key={item.id}>
@@ -161,8 +174,8 @@ export default async function AdminPage() {
                     ))}
                   </>
                 )}
-              </details>
-            ))}
+              </section>
+            )}
           </details>
         ))}
       </section>

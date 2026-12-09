@@ -42,9 +42,8 @@ export function EvaluationForm({ standards, organizations, standardCode }: Evalu
             body: JSON.stringify({ standardCode: norm, organization }),
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data.error);
+          if (!res.ok) throw new Error(data.error || 'No se pudo crear la evaluación.');
           router.push(`/evaluaciones?norma=${encodeURIComponent(norm)}&evaluacion=${encodeURIComponent(data.id)}#checklist`);
-          router.refresh();
         } catch (err) {
           setError(err instanceof Error ? err.message : 'No se pudo crear la evaluación.');
         } finally {
@@ -73,7 +72,7 @@ export function EvaluationForm({ standards, organizations, standardCode }: Evalu
           </label>
           <label className="space-y-1">
             <span>Personas en el equipo</span>
-            <input name="teamSize" required type="number" min={1} max={25} className={inputClass} />
+            <input name="teamSize" required type="number" min={1} max={25} step={1} className={inputClass} />
           </label>
           <label className="space-y-1">
             <span>Perfil objetivo</span>
@@ -83,7 +82,7 @@ export function EvaluationForm({ standards, organizations, standardCode }: Evalu
       )}
       <div className="sm:col-span-2">
         <Button type="submit" disabled={saving || !standards.length}>{saving ? 'Creando…' : 'Crear evaluación'}</Button>
-        <p role="status" className="mt-2 text-red-700 dark:text-red-300">{error}</p>
+        {error && <p role="alert" className="mt-2 text-red-700 dark:text-red-300">{error}</p>}
       </div>
     </form>
   );

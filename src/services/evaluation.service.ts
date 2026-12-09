@@ -3,7 +3,7 @@ import { calculateCompliance } from '@/core/compliance-calculator';
 import { EvaluationData } from '@/lib/evaluations-data';
 import { AuthService } from '@/services/auth.service';
 
-export { EvaluationData, EvaluationError, MAX_EVIDENCE_BYTES } from '@/lib/evaluations-data';
+export { EvaluationData, EvaluationError } from '@/lib/evaluations-data';
 
 export async function getEvaluationUser() {
   return AuthService.getAuthenticatedSession();

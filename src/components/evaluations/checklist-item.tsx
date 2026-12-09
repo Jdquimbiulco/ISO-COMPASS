@@ -1,9 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { ResponseValue } from '@/core/types';
+import { MAX_EVIDENCE_BYTES, type ResponseValue } from '@/core/types';
 
 const choices: Array<{ value: ResponseValue; label: string }> = [
   { value: 'C', label: 'Cumple' },
@@ -11,6 +10,8 @@ const choices: Array<{ value: ResponseValue; label: string }> = [
   { value: 'NC', label: 'No cumple' },
   { value: 'NA', label: 'No aplica' },
 ];
+
+const dateFormat = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'America/Guayaquil' });
 
 export interface ChecklistItemProps {
   evaluationId: string;
@@ -26,14 +27,28 @@ export interface ChecklistItemProps {
 }
 
 export function ChecklistItem({ evaluationId, item, response, canEdit }: ChecklistItemProps) {
-  const router = useRouter();
-  const [value, setValue] = useState(response?.value);
+  const [saved, setSaved] = useState<ChecklistItemProps['response']>();
+  const currentResponse = saved ?? response;
+  const value = currentResponse?.value;
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ text: '', error: false });
   const link = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
 
   async function save(nextValue: ResponseValue, details?: FormData) {
+    if (saving) return;
+    if (details) {
+      const builtFile = file.current?.files?.[0];
+      if (builtFile && builtFile.size > MAX_EVIDENCE_BYTES) {
+        setFeedback({ text: 'El archivo debe pesar 1 MB o menos.', error: true });
+        return;
+      }
+      if (builtFile && link.current?.value.trim()) {
+        setFeedback({ text: 'Adjunta un archivo o un enlace por vez.', error: true });
+        return;
+      }
+    }
+
     setSaving(true);
     setFeedback({ text: 'Guardando…', error: false });
 
@@ -44,17 +59,20 @@ export function ChecklistItem({ evaluationId, item, response, canEdit }: Checkli
 
     try {
       const res = await fetch('/api/evaluaciones', { method: 'POST', body });
-      if (!res.ok) {
-        const { error } = await res.json();
-        throw new Error(error);
-      }
-      setValue(nextValue);
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'No se guardaron los cambios.');
+      setSaved({
+        value: result.value,
+        assignedRole: result.assignedRole,
+        observations: result.observations,
+        dateLabel: dateFormat.format(new Date(result.evaluationDate)),
+        evidences: result.evidences,
+      });
       if (details) {
         if (link.current) link.current.value = '';
         if (file.current) file.current.value = '';
       }
       setFeedback({ text: 'Guardado.', error: false });
-      router.refresh();
     } catch (error) {
       const text = error instanceof Error ? error.message : 'No se guardaron los cambios.';
       setFeedback({ text, error: true });
@@ -97,11 +115,11 @@ export function ChecklistItem({ evaluationId, item, response, canEdit }: Checkli
 
       <details>
         <summary className="w-fit cursor-pointer text-sm font-medium text-brand-700 dark:text-brand-300">
-          Evidencias y observaciones{response?.evidences.length ? ` (${response.evidences.length})` : ''}
+          Evidencias y observaciones{currentResponse?.evidences.length ? ` (${currentResponse.evidences.length})` : ''}
         </summary>
         <div className="mt-3 space-y-3">
-          {response && <p className="text-xs text-gray-600 dark:text-gray-400">Último registro: {response.dateLabel}</p>}
-          {response?.evidences.map((evidence) => (
+          {currentResponse && <p className="text-xs text-gray-600 dark:text-gray-400">Último registro: {currentResponse.dateLabel}</p>}
+          {currentResponse?.evidences.map((evidence) => (
             <a
               key={evidence.id}
               href={`/api/evaluaciones/evidencias/${evidence.id}`}
@@ -124,11 +142,11 @@ export function ChecklistItem({ evaluationId, item, response, canEdit }: Checkli
             >
               <label className="space-y-1">
                 <span>Responsable</span>
-                <input name="assignedRole" maxLength={120} defaultValue={response?.assignedRole ?? ''} className="block w-full rounded border bg-background p-2" />
+                <input name="assignedRole" maxLength={120} defaultValue={currentResponse?.assignedRole ?? ''} className="block w-full rounded border bg-background p-2" />
               </label>
               <label className="space-y-1">
                 <span>Observaciones</span>
-                <textarea name="observations" maxLength={2000} defaultValue={response?.observations ?? ''} className="block w-full rounded border bg-background p-2" />
+                <textarea name="observations" maxLength={2000} defaultValue={currentResponse?.observations ?? ''} className="block w-full rounded border bg-background p-2" />
               </label>
               <label className="space-y-1">
                 <span>Enlace externo</span>
@@ -143,15 +161,15 @@ export function ChecklistItem({ evaluationId, item, response, canEdit }: Checkli
                 {!value && <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">Marca primero el estado del ítem.</p>}
               </div>
             </form>
-          ) : response && (
+          ) : currentResponse && (
             <div className="space-y-1 text-sm">
-              {response.assignedRole && <p>Responsable: {response.assignedRole}</p>}
-              {response.observations && <p>Observaciones: {response.observations}</p>}
+              {currentResponse.assignedRole && <p>Responsable: {currentResponse.assignedRole}</p>}
+              {currentResponse.observations && <p>Observaciones: {currentResponse.observations}</p>}
             </div>
           )}
         </div>
       </details>
-      <p role="status" className={feedback.error ? 'text-xs text-red-700 dark:text-red-300' : 'text-xs text-gray-600 dark:text-gray-400'}>
+      <p role={feedback.error ? "alert" : "status"} className={feedback.error ? 'text-xs text-red-700 dark:text-red-300' : 'text-xs text-gray-600 dark:text-gray-400'}>
         {feedback.text}
       </p>
     </li>

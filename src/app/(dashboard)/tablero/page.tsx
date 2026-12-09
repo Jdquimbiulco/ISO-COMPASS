@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { loginHref } from '@/lib/login-navigation';
 import { ComplianceCharts } from '@/components/evaluations/compliance-charts';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,20 +7,22 @@ import { EvaluationData, getEvaluationResults, getEvaluationUser } from '@/servi
 
 export const dynamic = 'force-dynamic';
 
-export default async function TableroPage({ searchParams }: { searchParams: { evaluacion?: string } }) {
+export default async function TableroPage({ searchParams }: { searchParams: { evaluacion?: string | string[] } }) {
   const heading = <h1 className="text-2xl font-bold">Tablero de cumplimiento</h1>;
+  const evaluationId = typeof searchParams.evaluacion === 'string' ? searchParams.evaluacion : undefined;
+  const loginUrl = loginHref(evaluationId ? '/tablero?evaluacion=' + encodeURIComponent(evaluationId) : '/tablero');
   const user = await getEvaluationUser();
   if (!user) {
     return (
       <div className="space-y-3">
         {heading}
-        <p><Link href="/login" className="text-brand-700 underline dark:text-brand-300">Inicia sesión</Link> para ver el avance de las evaluaciones.</p>
+        <p><Link href={loginUrl} className="text-brand-700 underline dark:text-brand-300">Inicia sesión</Link> para ver el avance de las evaluaciones.</p>
       </div>
     );
   }
 
   const evaluations = await EvaluationData.list(user);
-  const selected = typeof searchParams.evaluacion === 'string' ? searchParams.evaluacion : evaluations[0]?.id;
+  const selected = evaluationId ?? evaluations[0]?.id;
   const evaluation = selected ? await EvaluationData.get(user, selected) : null;
   if (!evaluation) {
     return (
@@ -38,17 +41,13 @@ export default async function TableroPage({ searchParams }: { searchParams: { ev
       latestByStandard.set(entry.standard.code, entry.id);
     }
   }
-  const organizationEvaluations = await Promise.all(Array.from(latestByStandard.values(), (id) =>
-    id === evaluation.id ? evaluation : EvaluationData.get(user, id)
-  ));
-  let organizationScore = 0;
-  let organizationItems = 0;
-  for (const entry of organizationEvaluations) {
-    if (!entry) continue;
-    const result = entry.id === evaluation.id ? compliance : getEvaluationResults(entry).compliance;
-    organizationScore += result.score;
-    organizationItems += result.applicableItems;
+  const latestIds = Array.from(latestByStandard.values());
+  const totals = await EvaluationData.getOrganizationTotals(user, latestIds.filter((id) => id !== evaluation.id));
+  if (latestIds.includes(evaluation.id)) {
+    totals.score += compliance.score;
+    totals.applicableItems += compliance.applicableItems;
   }
+  const { score: organizationScore, applicableItems: organizationItems } = totals;
   const organizationPercentage = organizationItems ? Math.round(10000 * organizationScore / organizationItems) / 100 : 0;
   const {
     compliantCount, partiallyCompliantCount, nonCompliantCount, notApplicableCount,

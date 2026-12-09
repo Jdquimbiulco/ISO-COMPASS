@@ -1,3 +1,5 @@
+export const MAX_EVIDENCE_BYTES = 1024 * 1024;
+
 export type ResponseValue = 'C' | 'P' | 'NC' | 'NA';
 
 export type ComplianceStatus =

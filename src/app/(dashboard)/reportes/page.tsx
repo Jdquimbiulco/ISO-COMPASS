@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { loginHref } from '@/lib/login-navigation';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { EvaluationData, getEvaluationUser } from '@/services/evaluation.service';
 
@@ -13,7 +14,7 @@ export default async function ReportesPage() {
   return (
     <section className="mx-auto max-w-5xl space-y-5">
       <h1 className="text-2xl font-bold">Reportes de evaluación</h1>
-      {!user ? <p><Link href="/login" className="underline">Inicia sesión</Link> para consultar tus reportes.</p>
+      {!user ? <p><Link href={loginHref('/reportes')} className="underline">Inicia sesión</Link> para consultar tus reportes.</p>
         : !evaluations.length ? <p>Aún no hay evaluaciones. <Link href="/evaluaciones" className="underline">Ir a evaluaciones</Link>.</p>
         : (
           <ul className="space-y-3">

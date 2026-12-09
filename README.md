@@ -212,6 +212,8 @@ Esta guía es universal para cualquier sistema operativo (**Windows, macOS o Lin
    ```
    Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
+   Para medir rendimiento local, usa la compilación de producción con credenciales propias. Ejecuta `npm run build` y luego `npm start`. Mantén el mismo host en todas las pantallas para que el navegador conserve la sesión.
+
 ---
 
 ## 🔄 6. Integración Continua (CI/CD) y Despliegue en la Nube

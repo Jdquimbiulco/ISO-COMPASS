@@ -441,3 +441,25 @@
     transition: none;
   }
 }
+
+.account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.accountName {
+  min-width: 0;
+  max-width: 10rem;
+  overflow: hidden;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 540px) {
+  .accountName {
+    display: none;
+  }
+}

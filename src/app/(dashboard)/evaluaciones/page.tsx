@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { loginHref } from '@/lib/login-navigation';
 import { ChecklistItem } from '@/components/evaluations/checklist-item';
 import { EvaluationForm } from '@/components/evaluations/evaluation-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,33 +11,46 @@ export const dynamic = 'force-dynamic';
 const dateFormat = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'America/Guayaquil' });
 
 export default async function EvaluacionesPage({ searchParams }: {
-  searchParams: { norma?: string; evaluacion?: string };
+  searchParams: { norma?: string | string[]; evaluacion?: string | string[]; nueva?: string };
 }) {
   const heading = <h1 className="text-2xl font-bold">Listas de verificación y evaluaciones</h1>;
+  const standardCode = typeof searchParams.norma === 'string' ? searchParams.norma : undefined;
+  const requested = typeof searchParams.evaluacion === 'string' ? searchParams.evaluacion : undefined;
+  const query = new URLSearchParams();
+  if (standardCode) query.set('norma', standardCode);
+  if (requested) query.set('evaluacion', requested);
+  const basePath = query.size ? '/evaluaciones?' + query : '/evaluaciones';
+
   const user = await getEvaluationUser();
   if (!user) {
     return (
       <div className="space-y-3">
         {heading}
-        <p><Link className="text-brand-700 underline dark:text-brand-300" href="/login">Inicia sesión</Link> para consultar o crear evaluaciones.</p>
+        <p><Link className="text-brand-700 underline dark:text-brand-300" href={loginHref(basePath)}>Inicia sesión</Link> para consultar o crear evaluaciones.</p>
       </div>
     );
   }
 
   const canEdit = AuthService.getPermissions(user.role).canEditEvaluations;
-  const evaluations = await EvaluationData.list(user, searchParams.norma);
-  const selected = searchParams.evaluacion ?? evaluations[0]?.id;
+  const evaluations = await EvaluationData.list(user, standardCode);
+  const selected = requested ? evaluations.find(({ id }) => id === requested) : evaluations[0];
+  const showForm = canEdit && (evaluations.length === 0 || searchParams.nueva === '1');
   const [evaluation, options] = await Promise.all([
-    selected ? EvaluationData.get(user, selected) : undefined,
-    canEdit ? EvaluationData.getOptions() : undefined,
+    selected ? EvaluationData.get(user, selected.id) : undefined,
+    showForm ? EvaluationData.getOptions() : undefined,
   ]);
+  query.set('nueva', '1');
   const responseByItem = new Map(evaluation?.responses.map((response) => [response.itemId, response]));
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {heading}
-        {searchParams.norma && (
+        {canEdit && !showForm && (
+          <Link href={'/evaluaciones?' + query + '#nueva-evaluacion'} prefetch={false}
+            className="rounded border px-3 py-2 text-sm font-medium">Nueva evaluación</Link>
+        )}
+        {standardCode && (
           <Link href="/evaluaciones" className="text-sm text-brand-700 underline dark:text-brand-300">Ver todas las evaluaciones</Link>
         )}
       </div>
@@ -57,23 +71,21 @@ export default async function EvaluacionesPage({ searchParams }: {
       )}
 
       {options && (
-        <Card>
-          <CardContent className="pt-5">
-            <details open={!evaluation}>
-              <summary className="cursor-pointer text-sm font-semibold">Nueva evaluación</summary>
-              <div className="mt-4">
-                {options.standards.length ? (
-                  <EvaluationForm key={searchParams.norma} {...options} standardCode={searchParams.norma} />
-                ) : (
-                  <p className="text-sm">El catálogo de evaluación aún no contiene normas.</p>
-                )}
-              </div>
-            </details>
-          </CardContent>
-        </Card>
+        <section id="nueva-evaluacion" className="scroll-mt-20">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Nueva evaluación</CardTitle></CardHeader>
+            <CardContent>
+              {options.standards.length ? (
+                <EvaluationForm key={standardCode} {...options} standardCode={standardCode} />
+              ) : (
+                <p className="text-sm">El catálogo de evaluación aún no contiene normas.</p>
+              )}
+            </CardContent>
+          </Card>
+        </section>
       )}
-
-      {!evaluation && !canEdit && <p className="text-sm">Todavía no hay evaluaciones disponibles.</p>}
+      {requested && !evaluation && <p role="status" className="text-sm">Esa evaluación no está disponible para esta norma o cuenta.</p>}
+      {!requested && !evaluation && !canEdit && <p className="text-sm">Todavía no hay evaluaciones disponibles.</p>}
       {evaluation && (
         <section id="checklist" className="space-y-4 scroll-mt-20">
           <div className="flex flex-wrap items-start justify-between gap-3">

@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpen, CheckSquare, Compass, Layers3, Workflow } from 'lucide-react';
+import { AuthService } from '@/services/auth.service';
+import { loginDestination } from '@/lib/login-navigation';
 import styles from './home.module.css';
 
 const modules = [
   {
     href: '/biblioteca',
     name: 'Biblioteca digital',
-    description: 'Consulta las 13 partes de la serie, sus fichas técnicas y los enlaces oficiales.',
+    description: 'Consulta las 14 partes de la serie, sus fichas técnicas y los enlaces oficiales.',
     icon: BookOpen,
   },
   {
@@ -23,7 +25,8 @@ const modules = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const user = await AuthService.getAuthenticatedSession();
   return (
     <div className={styles.site}>
       <header className={styles.header}>
@@ -37,9 +40,18 @@ export default function HomePage() {
             <Link href="/evaluaciones">Evaluaciones</Link>
             <Link href="/tablero">Tablero</Link>
           </nav>
-          <Link href="/login" className={styles.access}>
-            Iniciar sesión <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+          {user ? (
+            <div className={styles.account}>
+              <span className={styles.accountName}>{user.name}</span>
+              <Link href={loginDestination(undefined, user.role)} className={styles.access}>
+                Continuar <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <Link href="/login" className={styles.access}>
+              Iniciar sesión <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </header>
 
@@ -109,7 +121,7 @@ export default function HomePage() {
         <div>
           <p><strong>ISO-COMPASS</strong> <span>·</span> Universidad de las Fuerzas Armadas ESPE</p>
           <Link href="/reportes">Reportes <ArrowUpRight size={14} aria-hidden="true" /></Link>
-          <Link href="/admin">Administración <ArrowUpRight size={14} aria-hidden="true" /></Link>
+          {user?.role === 'ADMIN' && <Link href="/admin">Administración <ArrowUpRight size={14} aria-hidden="true" /></Link>}
         </div>
       </footer>
     </div>

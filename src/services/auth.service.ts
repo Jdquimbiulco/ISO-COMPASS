@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { hashPassword, verifyPassword, getRolePermissions, type UserRole } from '@/core/rbac';
 import { getPrismaClient } from '@/lib/prisma';
@@ -47,17 +48,21 @@ export function verifySessionToken(token: string): string | null {
   }
 }
 
+const readSession = cache(async (): Promise<SessionUser | null> => {
+  const token = cookies().get(SESSION_COOKIE_NAME)?.value;
+  const id = token ? verifySessionToken(token) : null;
+  if (!id) return null;
+  const client = getPrismaClient();
+  if (!client) return null;
+  return client.user.findUnique({
+    where: { id },
+    select: { id: true, name: true, email: true, role: true },
+  });
+});
+
 export class AuthService {
-  static async getAuthenticatedSession(): Promise<SessionUser | null> {
-    const token = cookies().get(SESSION_COOKIE_NAME)?.value;
-    const id = token ? verifySessionToken(token) : null;
-    if (!id) return null;
-    const client = getPrismaClient();
-    if (!client) return null;
-    return client.user.findUnique({
-      where: { id },
-      select: { id: true, name: true, email: true, role: true },
-    });
+  static getAuthenticatedSession() {
+    return readSession();
   }
 
   static async authenticateUser(email: string, password: string): Promise<SessionUser | null> {

@@ -14,7 +14,7 @@ const navigation = [
   { name: 'Administración', href: '/admin', icon: Settings },
 ];
 
-export function Sidebar() {
+export function Sidebar({ canManage }: { canManage: boolean }) {
   const pathname = usePathname();
 
   return (
@@ -33,7 +33,7 @@ export function Sidebar() {
       </Link>
 
       <nav aria-label="Módulos" className="flex gap-1.5 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:px-4 lg:pt-5">
-        {navigation.map(({ name, href, icon: Icon }) => {
+        {navigation.filter(({ href }) => href !== '/admin' || canManage).map(({ name, href, icon: Icon }) => {
           const isActive = pathname === href ||
             (href !== '/' && pathname.startsWith(href + '/')) ||
             (href === '/biblioteca' && pathname.startsWith('/normas/'));
@@ -42,6 +42,7 @@ export function Sidebar() {
             <Link
               key={href}
               href={href}
+              prefetch={href === '/admin' ? false : undefined}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
                 'flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600',
