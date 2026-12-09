@@ -1,78 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// Importación directa de la función evaluada
-function evaluateComplianceStatus(percentage, noItemsEvaluated = false) {
-  if (noItemsEvaluated || percentage <= 0) {
-    return {
-      status: 'NOT_STARTED',
-      label: 'No iniciado',
-      interpretation: 'La organización aún no ha revisado la norma.',
-    };
-  }
-  if (percentage < 40) {
-    return {
-      status: 'INITIAL',
-      label: 'En inicio',
-      interpretation: 'Existen prácticas aisladas; se requiere un plan de implantación.',
-    };
-  }
-  if (percentage < 80) {
-    return {
-      status: 'IN_PROGRESS',
-      label: 'En progreso',
-      interpretation: 'La mayoría de las prácticas está en marcha; persisten brechas relevantes.',
-    };
-  }
-  if (percentage < 100) {
-    return {
-      status: 'NEARLY_CONFORMANT',
-      label: 'Casi conforme',
-      interpretation: 'Faltan ajustes menores antes de una evaluación formal.',
-    };
-  }
-  return {
-    status: 'CONFORMANT',
-    label: 'Conforme',
-    interpretation: 'Todos los ítems aplicables se cumplen con evidencia; listo para evaluación o auditoría.',
-  };
-}
-
-function calculateCompliance(responses, totalExpectedItems) {
-  const total = totalExpectedItems ?? responses.length;
-  let c = 0, p = 0, nc = 0, na = 0;
-
-  for (const res of responses) {
-    if (res.value === 'C') c++;
-    else if (res.value === 'P') p++;
-    else if (res.value === 'NC') nc++;
-    else if (res.value === 'NA') na++;
-  }
-
-  const applicableItems = total - na;
-  const score = c + 0.5 * p;
-
-  let percentage = 0.0;
-  if (applicableItems > 0 && responses.length > 0) {
-    percentage = (score / applicableItems) * 100;
-  }
-
-  percentage = Math.max(0, Math.min(100, Math.round(percentage * 100) / 100));
-  const statusInfo = evaluateComplianceStatus(percentage, responses.length === 0);
-
-  return {
-    totalItems: total,
-    compliantCount: c,
-    partiallyCompliantCount: p,
-    nonCompliantCount: nc,
-    notApplicableCount: na,
-    applicableItems,
-    score,
-    percentage,
-    status: statusInfo.status,
-    statusLabel: statusInfo.label,
-  };
-}
+import { calculateCompliance } from '../src/core/compliance-calculator';
+import { evaluateComplianceStatus } from '../src/core/status-evaluator';
+import { getRolePermissions, hashPassword, verifyPassword } from '../src/core/rbac';
+import { ReportsService } from '../src/services/reports.service';
 
 test('Fórmula ISO 29110: Caso base 100% conforme', () => {
   const responses = [
@@ -125,38 +57,11 @@ test('Fórmula ISO 29110: Verificación de rangos de estado (Tabla 4)', () => {
   assert.equal(evaluateComplianceStatus(100).status, 'CONFORMANT');
 });
 
-// Pruebas del módulo RBAC y Seguridad (RNF-03 / M7 - Juan Quimbiulco)
-import bcrypt from 'bcryptjs';
-
-function getRolePermissions(role) {
-  if (role === 'ADMIN') {
-    return {
-      canManageUsers: true,
-      canManageFamiliesAndStandards: true,
-      canEditEvaluations: true,
-      canReadLibraryAndReports: true,
-    };
-  }
-  if (role === 'EVALUATOR') {
-    return {
-      canManageUsers: false,
-      canManageFamiliesAndStandards: false,
-      canEditEvaluations: true,
-      canReadLibraryAndReports: true,
-    };
-  }
-  return {
-    canManageUsers: false,
-    canManageFamiliesAndStandards: false,
-    canEditEvaluations: false,
-    canReadLibraryAndReports: true,
-  };
-}
-
 test('Seguridad RNF-03 & M7: Verificación de hash bcryptjs para cuentas RBAC', () => {
-  const seedHash = '$2a$10$rVlPBUtgbHPNnlJscdZWi.3WIRcjLmjfa5KxqhTnKHbRNTAKRQuGG';
-  assert.equal(bcrypt.compareSync('Password123!', seedHash), true);
-  assert.equal(bcrypt.compareSync('ClaveIncorrecta', seedHash), false);
+  const password = 'Clave de prueba de ISO-COMPASS';
+  const hash = hashPassword(password);
+  assert.equal(verifyPassword(password, hash), true);
+  assert.equal(verifyPassword('Clave incorrecta', hash), false);
 });
 
 test('Seguridad RNF-03 & M7: Matriz de permisos RBAC (ADMIN, EVALUATOR, CONSULTANT)', () => {
@@ -177,3 +82,24 @@ test('Seguridad RNF-03 & M7: Matriz de permisos RBAC (ADMIN, EVALUATOR, CONSULTA
   assert.equal(consultantPerms.canReadLibraryAndReports, true);
 });
 
+test('0 % con evidencia de revisión se distingue de una evaluación sin iniciar', () => {
+  assert.equal(calculateCompliance([{ value: 'NC' }], 1).status, 'INITIAL');
+  assert.equal(calculateCompliance([], 1).status, 'NOT_STARTED');
+});
+
+test('100 % exige evidencia para el estado Conforme', () => {
+  assert.equal(calculateCompliance([{ value: 'C', hasEvidence: false }], 1).status, 'NEARLY_CONFORMANT');
+  assert.equal(calculateCompliance([{ value: 'C', hasEvidence: true }], 1).status, 'CONFORMANT');
+});
+
+test('PDF y CSV incorporan datos de la evaluación y el CSV neutraliza fórmulas', () => {
+  const report = {
+    organizationName: '=DEMO', teamSize: 6, targetProfile: 'Básico',
+    standardCode: '29110-5-1-2', standardTitle: 'Perfil Básico', evaluatorName: 'Evaluación de calidad',
+    evaluationDate: '4 dic. 2026', results: calculateCompliance([{ value: 'NC' }]), gaps: [],
+  };
+  const csv = ReportsService.csv(report);
+  assert.ok(csv.includes("'=DEMO"));
+  assert.ok(csv.includes('29110-5-1-2'));
+  assert.equal(Buffer.from(ReportsService.pdf(report)).subarray(0, 5).toString(), '%PDF-');
+});

@@ -1,78 +1,81 @@
 import Link from 'next/link';
-import { StandardsService } from '@/services/standards.service';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { ExternalLink, ArrowRight, BookOpen } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { StandardsService, accessLabels, standardGroups } from '@/services/standards.service';
+import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
-export default async function BibliotecaPage() {
+function searchText(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+export default async function BibliotecaPage({ searchParams }: { searchParams: { q?: string | string[] } }) {
   const standards = await StandardsService.getAllStandards();
+  const query = typeof searchParams.q === 'string' ? searchParams.q.trim().slice(0, 120) : '';
+  const terms = searchText(query).split(/\s+/).filter(Boolean);
+  const groups = new Map<string, { title: string; entries: Array<(typeof standards)[number]> }>();
+  for (const standard of standards) {
+    const category = standardGroups[standard.category as keyof typeof standardGroups] ?? 'Otras normas';
+    const haystack = searchText([
+      standard.code, standard.title, standard.shortTitle, standard.familyName,
+      standard.targetAudience, standard.purpose, standard.introduction, category,
+    ].join(' '));
+    if (!terms.every((term) => haystack.includes(term))) continue;
+    const key = standard.familyCode + '-' + (standard.category === 'SPECIFICATIONS' ? 'FRAMEWORK' : standard.category);
+    const group = groups.get(key);
+    if (group) group.entries.push(standard);
+    else groups.set(key, { title: standard.familyName + ' · ' + category, entries: [standard] });
+  }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-brand-100 bg-white p-5 dark:border-gray-800 dark:bg-gray-950 sm:p-8">
-        <div>
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-brand-800 dark:text-brand-200">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            ISO/IEC 29110
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-gray-950 dark:text-gray-100 sm:text-4xl">
-            Biblioteca digital
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-            Fichas, listas de verificación y enlaces oficiales de la familia de normas.
-          </p>
+    <div className="mx-auto max-w-6xl space-y-8">
+      <h1 className="text-3xl font-bold">Biblioteca de normas</h1>
+      <form action="/biblioteca" role="search" className="space-y-2">
+        <label htmlFor="q" className="block text-sm font-semibold">Buscar por palabra clave o código</label>
+        <div className="flex flex-wrap items-center gap-3">
+          <input id="q" name="q" type="search" defaultValue={query} maxLength={120} autoCapitalize="none" spellCheck={false}
+            className="w-full rounded-md border bg-background px-3 py-2 sm:max-w-md" />
+          <Button type="submit"><Search className="mr-2 h-4 w-4" aria-hidden="true" /> Buscar</Button>
+          {query && <Link href="/biblioteca" className="underline">Limpiar búsqueda</Link>}
         </div>
-        <Badge variant="outline" className="border-brand-200 bg-brand-50 text-brand-800 dark:border-brand-900 dark:bg-brand-950 dark:text-brand-200">
-          {standards.length} normas en el catálogo
-        </Badge>
-      </header>
-
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {standards.map((standard) => (
-          <Card key={standard.code} className="flex flex-col justify-between transition-colors hover:border-brand-300">
-            <CardHeader className="pb-4">
-              <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-                <Badge variant="outline" className="border-brand-200 bg-brand-50 font-mono text-brand-900 dark:border-brand-900 dark:bg-brand-950 dark:text-brand-200">
-                  {standard.code}
-                </Badge>
-                <Badge variant={standard.accessType === 'FREE' ? 'success' : 'secondary'}>
-                  {standard.accessType === 'FREE' ? 'Acceso libre' : 'Catálogo ISO'}
-                </Badge>
-              </div>
-              <CardTitle className="text-base leading-snug">{standard.shortTitle}</CardTitle>
-              <CardDescription className="text-xs leading-relaxed">{standard.title}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <dl className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
-                <div className="flex gap-1"><dt className="font-medium">Edición</dt><dd>{standard.edition}</dd></div>
-                <div className="flex gap-1"><dt className="font-medium">Ítems</dt><dd>{standard.itemCount}</dd></div>
-                <div className="w-full"><dt className="inline font-medium">Audiencia </dt><dd className="inline">{standard.targetAudience}</dd></div>
-              </dl>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-100 pt-3 dark:border-gray-800">
-                <Link
-                  href={`/normas/${standard.code}`}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-md px-1 text-sm font-semibold text-brand-800 hover:text-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-brand-200"
-                >
-                  Ver ficha técnica <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </form>
+      {groups.size ? (
+        <nav aria-labelledby="mapa-familias">
+          <h2 id="mapa-familias" className="mb-3 text-xl font-semibold">Mapa de familias</h2>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {Array.from(groups).map(([key, group]) => (
+              <li key={key} className="rounded-xl border border-brand-200 p-4">
+                <a href={'#' + encodeURIComponent(key)} className="font-semibold text-brand-800 underline dark:text-brand-200">{group.title}</a>
+                <ul className="mt-2 flex flex-wrap gap-2" aria-label={group.title}>
+                  {group.entries.map((entry) => (
+                    <li key={entry.code}>
+                      <Link aria-label={entry.code + ' ' + entry.shortTitle} className="inline-block rounded-md border px-2 py-1 text-sm hover:bg-brand-50 dark:hover:bg-gray-800" href={'/normas/' + encodeURIComponent(entry.code)}>{entry.code}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : <p role="status">{query ? 'No encontramos normas para esa búsqueda.' : 'El catálogo aún está vacío.'}</p>}
+      {Array.from(groups).map(([key, group]) => (
+        <section id={key} key={key} className="scroll-mt-5">
+          <h2 className="mb-3 text-xl font-semibold">{group.title}</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {group.entries.map((entry) => (
+              <li key={entry.code} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+                <p className="text-xs font-semibold text-brand-800 dark:text-brand-200">{entry.code} · {entry.edition}</p>
+                <h3 className="font-semibold">{entry.shortTitle}</h3>
+                <p className="grow text-sm text-gray-700 dark:text-gray-300">{entry.purpose}</p>
+                <p className="text-sm">{accessLabels[entry.accessType]} · {entry.itemCount} ítems</p>
+                <Link className="mt-2 font-semibold text-brand-800 underline underline-offset-4 dark:text-brand-200" href={'/normas/' + encodeURIComponent(entry.code)}>
+                  Ver ficha <span className="sr-only">de {entry.shortTitle}</span>
                 </Link>
-                {standard.officialUrl && (
-                  <a
-                    href={standard.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Fuente ISO de ${standard.shortTitle} (abre en otra pestaña)`}
-                    className="grid h-9 w-9 place-items-center rounded-lg border border-brand-100 text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600 dark:border-gray-800 dark:text-brand-200 dark:hover:bg-gray-800"
-                  >
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

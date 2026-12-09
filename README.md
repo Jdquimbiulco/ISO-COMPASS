@@ -1,4 +1,4 @@
-# ISO-COMPASS | Sistema «ISO-Guía 29110»
+# ISO-COMPASS 2.0 | Sistema «ISO-Guía 29110»
 
 > **Universidad de las Fuerzas Armadas ESPE**  
 > **Departamento de Ciencias de la Computación — Carrera de Ingeniería de Software**  
@@ -195,9 +195,11 @@ Esta guía es universal para cualquier sistema operativo (**Windows, macOS o Lin
    npm run db:seed -- --standards=29110-5-1-1,29110-5-1-2,29110-5-4
    ~~~
 
-   Las evaluaciones previas que tienen respuestas en el checklist resumido conservan esa versión. Las evaluaciones nuevas usan el checklist de 67 tareas.
+   Las evaluaciones previas con respuestas del checklist resumido conservan ese formato. El catálogo 2.0 incluye 14 partes y el Perfil Básico cuenta con 67 tareas.
 
-   Antes de publicar, el responsable del entorno debe sincronizar el catálogo en la base de destino, configurar un secreto de sesión exclusivo en AUTH_SECRET y habilitar cuentas con contraseñas propias. Las cuentas de demostración requieren credenciales nuevas si se usarán en el despliegue.
+   Para probar el flujo local con las tres cuentas y dos evaluaciones ficticias de AndesTech, añade `DEMO_SEED=true` a `.env` antes de ejecutar el seed. El formulario de acceso de desarrollo muestra las cuentas de ejemplo.
+
+   En el entorno de entrega, configura `AUTH_SECRET`, `DATABASE_URL` y `DIRECT_URL` para ese entorno. Si necesitas provisionar usuarios iniciales, define por separado `SEED_ADMIN_PASSWORD`, `SEED_EVALUATOR_PASSWORD` y `SEED_CONSULTANT_PASSWORD` durante el seed. La aplicación requiere inicio de sesión y verifica el rol vigente en la base.
 
 6. **Ejecutar las pruebas unitarias automatizadas:**
    ```bash
@@ -242,3 +244,15 @@ Para garantizar que el equipo trabaje de forma ordenada y que el docente dispong
 | **Calidad Técnica** | **10%** | Arquitectura en 3 capas, pruebas unitarias automatizadas passing, repositorio Git ordenado y README claro. |
 | **Evidencias ISO/IEC 29110** | **10%** | Productos de trabajo de GP e IS completos y coherentes generados durante el proyecto. |
 | **Presentación y Demo** | **5%** | Demostración fluida en vivo de 10 minutos. |
+
+## Documentos para la entrega 2.0
+
+El borrador de aceptación de la versión 2.0 acompaña las evidencias verificadas en el entorno local. El cierre se registra con la conformidad del docente.
+
+- [Manual de usuario](1.%20Documentaci%C3%B3n/06_Manual_de_Usuario_ISO_COMPASS.pdf)
+- [Manual técnico de instalación y mantenimiento](1.%20Documentaci%C3%B3n/07_Manual_Tecnico_ISO_COMPASS.pdf)
+- [Informe técnico y trazabilidad](1.%20Documentaci%C3%B3n/08_Informe_Tecnico_ISO_COMPASS.pdf)
+- [Informe de pruebas](1.%20Documentaci%C3%B3n/09_Informe_Pruebas_ISO_COMPASS.pdf)
+- [Evaluación demostrativa de AndesTech](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.pdf) · [Matriz CSV](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.csv)
+- [Presentación para la defensa](1.%20Documentaci%C3%B3n/11_Defensa_ISO_COMPASS.pptx)
+- [Paquete de evidencias GP e IS](1.%20Documentaci%C3%B3n/12_Evidencias_GP_IS_v2.zip)

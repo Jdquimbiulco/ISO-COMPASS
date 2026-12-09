@@ -19,7 +19,7 @@ export default async function TableroPage({ searchParams }: { searchParams: { ev
   }
 
   const evaluations = await EvaluationData.list(user);
-  const selected = searchParams.evaluacion ?? evaluations[0]?.id;
+  const selected = typeof searchParams.evaluacion === 'string' ? searchParams.evaluacion : evaluations[0]?.id;
   const evaluation = selected ? await EvaluationData.get(user, selected) : null;
   if (!evaluation) {
     return (
@@ -64,6 +64,9 @@ export default async function TableroPage({ searchParams }: { searchParams: { ev
   ];
 
   const date = new Intl.DateTimeFormat('es-EC', { dateStyle: 'short', timeZone: 'America/Guayaquil' });
+  const history = evaluations.filter((entry) => entry.organization.id === evaluation.organizationId
+    && entry.standard.code === evaluation.standard.code);
+  const reportUrl = '/api/reportes/' + encodeURIComponent(evaluation.id) + '?formato=';
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -110,6 +113,27 @@ export default async function TableroPage({ searchParams }: { searchParams: { ev
         </Card>
       </div>
       <ComplianceCharts distribution={distribution} processes={processes} />
+      <nav aria-label="Descargar evaluación" className="flex flex-wrap gap-4 text-sm">
+        <a className="underline" href={reportUrl + 'pdf'}>Descargar PDF</a>
+        <a className="underline" href={reportUrl + 'csv'}>Descargar CSV</a>
+      </nav>
+      {history.length > 1 && (
+        <Card>
+          <CardHeader><CardTitle className="text-lg">Historial de esta organización y norma</CardTitle></CardHeader>
+          <CardContent>
+            <ul className="divide-y">
+              {history.map((entry) => (
+                <li key={entry.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                  <Link className="underline" href={'/tablero?evaluacion=' + encodeURIComponent(entry.id)} aria-current={entry.id === evaluation.id ? 'page' : undefined}>
+                    {date.format(entry.evaluationDate)}
+                  </Link>
+                  <span>{entry.id === evaluation.id ? percentage : entry.compliancePercentage}%</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader><CardTitle className="text-lg">Brechas y acciones de mejora</CardTitle></CardHeader>
         <CardContent>

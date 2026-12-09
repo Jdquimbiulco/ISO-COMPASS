@@ -17,9 +17,10 @@ export interface StatusEvaluation {
  */
 export function evaluateComplianceStatus(
   percentage: number,
-  noItemsEvaluated: boolean = false
+  noItemsEvaluated: boolean = percentage <= 0,
+  missingEvidence = false
 ): StatusEvaluation {
-  if (noItemsEvaluated || percentage <= 0) {
+  if (noItemsEvaluated) {
     return {
       status: 'NOT_STARTED',
       label: 'No iniciado',
@@ -51,6 +52,15 @@ export function evaluateComplianceStatus(
       status: 'NEARLY_CONFORMANT',
       label: 'Casi conforme',
       interpretation: 'Faltan ajustes menores antes de una evaluación formal.',
+      badgeVariant: 'primary',
+    };
+  }
+
+  if (missingEvidence) {
+    return {
+      status: 'NEARLY_CONFORMANT',
+      label: 'Casi conforme',
+      interpretation: 'Faltan evidencias para respaldar el cumplimiento registrado.',
       badgeVariant: 'primary',
     };
   }

@@ -58,7 +58,7 @@ enum StandardCategory {
 model Standard {
   id             String           @id @default(uuid())
   familyId       String
-  family         Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  family         Family           @relation(fields: [familyId], references: [id], onDelete: Restrict)
   code           String           @unique // ej. "29110-5-1-2"
   title          String           // ej. "Guía de gestión e ingeniería del Perfil Básico"
   shortTitle     String           // ej. "Perfil Básico"
@@ -132,7 +132,7 @@ model Evaluation {
   organizationId       String
   organization         Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   standardId           String
-  standard             Standard             @relation(fields: [standardId], references: [id], onDelete: Cascade)
+  standard             Standard             @relation(fields: [standardId], references: [id], onDelete: Restrict)
   evaluatorId          String
   evaluator            User                 @relation(fields: [evaluatorId], references: [id])
   evaluationDate       DateTime             @default(now())
@@ -156,7 +156,7 @@ model EvaluationResponse {
   evaluationId   String
   evaluation     Evaluation    @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
   itemId         String
-  item           ChecklistItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  item           ChecklistItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
   value          ResponseValue
   observations   String?       // Comentarios del evaluador o justificación de brecha
   assignedRole   String?       // Responsable de la práctica dentro de la VSE

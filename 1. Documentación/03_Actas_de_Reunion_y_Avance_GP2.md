@@ -43,3 +43,7 @@
   * Todas las pruebas unitarias automatizadas de la fórmula matemática y del módulo RBAC pasan satisfactoriamente (`npm test`).
   * Se completó la evaluación piloto de la empresa **AndesTech Solutions (VSE Piloto)** con un cumplimiento del `79.2%` (*En progreso*), identificando sus brechas y exportando los reportes PDF y CSV.
   * Se aprueba la entrega final y la firma del Acta de Aceptación (`GP-ACP-005`).
+
+## Anexo de verificación de la versión 2.0 · 8 de diciembre de 2026
+
+La integración de la versión 2.0 se verificó con PostgreSQL local, la compilación de producción y Chromium. El informe de pruebas identifica los casos ejecutados y sus límites. El archivo PDF del piloto que se incluye con esta revisión documenta 67 respuestas y un cumplimiento de 82,79 % para el seguimiento ficticio de AndesTech. La aceptación de esta revisión queda abierta en el acta GP-ACP-005.

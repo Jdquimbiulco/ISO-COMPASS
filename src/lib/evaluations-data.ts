@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { calculateCompliance } from '@/core/compliance-calculator';
 import { getRolePermissions } from '@/core/rbac';
 import type { ResponseValue } from '@/core/types';
-import { getPrismaClient, prisma } from '@/lib/prisma';
+import { prisma } from '@/lib/prisma';
 import type { SessionUser } from '@/services/auth.service';
 
 export const MAX_EVIDENCE_BYTES = 1024 * 1024;
@@ -41,16 +41,6 @@ function activeSections<T extends { code: string; items: Array<{ id: string }> }
 }
 
 export class EvaluationData {
-  static getUser(id: string): Promise<SessionUser | null> {
-    const client = getPrismaClient();
-    if (!client) return Promise.resolve(null);
-
-    return client.user.findUnique({
-      where: { id },
-      select: { id: true, name: true, email: true, role: true },
-    });
-  }
-
   static list(user: SessionUser, standardCode?: string) {
     return prisma.evaluation.findMany({
       where: { ...visibleEvaluations(user), standard: standardCode ? { code: standardCode } : undefined },
@@ -58,6 +48,8 @@ export class EvaluationData {
       select: {
         id: true,
         evaluationDate: true,
+        compliancePercentage: true,
+        status: true,
         standard: { select: { code: true, shortTitle: true } },
         organization: { select: { id: true, name: true, targetProfile: true } },
       },
@@ -69,6 +61,7 @@ export class EvaluationData {
       where: { id, ...visibleEvaluations(user) },
       include: {
         organization: true,
+        evaluator: { select: { name: true } },
         standard: {
           include: {
             sections: {
@@ -93,6 +86,7 @@ export class EvaluationData {
     const [standards, organizations] = await Promise.all([
       prisma.standard.findMany({
         orderBy: { code: 'asc' },
+        where: { sections: { some: { items: { some: {} } } } },
         select: { code: true, shortTitle: true },
       }),
       prisma.organization.findMany({
@@ -113,7 +107,7 @@ export class EvaluationData {
     }
 
     const standard = await prisma.standard.findUnique({
-      where: { code: standardCode },
+      where: { code: standardCode, sections: { some: { items: { some: {} } } } },
       select: { id: true },
     });
     if (!standard) throw new EvaluationError('La norma no está disponible para evaluar.', 404);
@@ -141,7 +135,7 @@ export class EvaluationData {
           const evaluation = await tx.evaluation.findFirst({
             where: { id: input.evaluationId, ...visibleEvaluations(user) },
             select: {
-              responses: { select: { itemId: true, value: true } },
+              responses: { select: { itemId: true, value: true, _count: { select: { evidences: true } } } },
               standard: {
                 select: { code: true, sections: { select: { code: true, items: { select: { id: true } } } } },
               },
@@ -150,7 +144,7 @@ export class EvaluationData {
           if (!evaluation) throw new EvaluationError('Evaluación no disponible.', 404);
 
           const { code, sections } = evaluation.standard;
-          const saved = new Map(evaluation.responses.map((response) => [response.itemId, response.value]));
+          const saved = new Map(evaluation.responses.map(({ itemId, value, _count }) => [itemId, { value, hasEvidence: _count.evidences > 0 }]));
           const itemIds = new Set(activeSections(code, sections, new Set(saved.keys())).flatMap((section) => section.items.map((item) => item.id)));
           if (!itemIds.has(input.itemId)) {
             throw new EvaluationError('El ítem no corresponde a esta evaluación.', 404);
@@ -173,8 +167,9 @@ export class EvaluationData {
             await tx.evidence.create({ data: { responseId: response.id, ...input.evidence } });
           }
 
-          saved.set(input.itemId, response.value);
-          const responses = Array.from(saved).flatMap(([id, value]) => itemIds.has(id) ? [{ value }] : []);
+          const hasEvidence = Boolean(input.evidence) || Boolean(saved.get(input.itemId)?.hasEvidence);
+          saved.set(input.itemId, { value: response.value, hasEvidence });
+          const responses = Array.from(saved).flatMap(([id, value]) => itemIds.has(id) ? [value] : []);
           const result = calculateCompliance(responses, itemIds.size);
           await tx.evaluation.update({
             where: { id: input.evaluationId },

@@ -1,147 +1,79 @@
-import { StandardsService } from '@/services/standards.service';
-import { notFound } from 'next/navigation';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { BookOpen, ExternalLink, Download, CheckSquare, ArrowLeft, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, CheckSquare, ExternalLink } from 'lucide-react';
+import { StandardsService, accessLabels } from '@/services/standards.service';
 
-interface StandardDetailPageProps {
-  params: {
-    code: string;
-  };
-}
+export const dynamic = 'force-dynamic';
 
-// Pre-genera las 13 páginas de las normas para carga instantánea (RNF-04)
-export async function generateStaticParams() {
-  const standards = await StandardsService.getAllStandards();
-  return standards.map((std) => ({
-    code: std.code,
-  }));
-}
+export default async function NormaPage({ params }: { params: { code: string } }) {
+  const norma = await StandardsService.getStandardByCode(params.code);
+  if (!norma) notFound();
 
-export default async function StandardDetailPage({ params }: StandardDetailPageProps) {
-  const standard = await StandardsService.getStandardByCode(params.code);
-
-  if (!standard) {
-    notFound();
-  }
+  const links = norma.sources.filter((source) => /^https?:\/\//i.test(source.url));
+  const evaluationUrl = '/evaluaciones?norma=' + encodeURIComponent(norma.code) + '#checklist';
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      {/* Botón Volver */}
-      <Link href="/biblioteca">
-        <Button variant="ghost" size="sm" className="gap-2">
-          <ArrowLeft className="h-4 w-4" /> Volver al catálogo de normas
-        </Button>
+    <article className="mx-auto max-w-5xl space-y-7">
+      <Link href="/biblioteca" className="inline-flex items-center gap-2 text-sm underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Biblioteca
       </Link>
-
-      {/* Cabecera de la Ficha Técnica */}
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-lg font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-md">
-              {standard.code}
-            </span>
-            <Badge variant="outline">Edición {standard.edition}</Badge>
-            <Badge variant={standard.accessType === 'FREE' ? 'success' : 'secondary'}>
-              {standard.accessType === 'FREE' ? 'Documento Libre' : 'Catálogo ISO'}
-            </Badge>
-          </div>
-
-          {/* M3. Botón de Descarga / Consulta Oficial con Respeto de Derechos de Autor */}
-          <div className="flex items-center gap-2">
-            {standard.accessType === 'FREE' ? (
-              <a href={standard.officialUrl} target="_blank" rel="noopener noreferrer">
-                <Button variant="default" size="sm" className="bg-emerald-600 hover:bg-emerald-700">
-                  <Download className="mr-2 h-4 w-4" /> Descargar o Consultar Norma (Libre)
-                </Button>
-              </a>
-            ) : (
-              <a href={standard.officialUrl} target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" size="sm">
-                  <ExternalLink className="mr-2 h-4 w-4" /> Ver Ficha Oficial en Catálogo ISO
-                </Button>
-              </a>
-            )}
-          </div>
-        </div>
-
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{standard.title}</h1>
-        <p className="text-sm text-gray-500 font-medium">
-          Audiencia objetivo: <span className="text-gray-800 dark:text-gray-200">{standard.targetAudience}</span>
-        </p>
-
-        {/* Nota de Derechos de Autor (Sección 4.7 de la Guía) */}
-        <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 p-3 rounded-lg text-xs text-amber-800 dark:text-amber-300">
-          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-          <p>
-            <strong>Aviso de Derechos de Autor:</strong> Las normas ISO/IEC están protegidas por propiedad intelectual. 
-            Este sistema no almacena ni redistribuye copias ilegales de documentos de pago; enlaza directamente al 
-            portal oficial o a copias institucionales autorizadas.
-          </p>
-        </div>
-      </div>
-
-      {/* Introducción y Propósito */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Propósito e Introducción (Paráfrasis Técnica)</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-          <p><strong>Propósito:</strong> {standard.purpose}</p>
-          <p className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-100 dark:border-gray-800">
-            {standard.introduction}
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Apartados y Lista de Verificación Base */}
-      <div className="space-y-4">
-        <div className="flex justify-between items-center">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            Apartados y Lista de Verificación Base
-          </h2>
-          <Link
-            href={`/evaluaciones?norma=${encodeURIComponent(standard.code)}#checklist`}
-            className="inline-flex items-center rounded-md bg-brand-600 px-3 py-2 text-xs font-medium text-white hover:bg-brand-700"
-          >
-            <CheckSquare className="mr-2 h-4 w-4" /> Evaluar esta norma
+      <div className="space-y-3 rounded-xl border bg-card p-5">
+        <p className="text-sm font-semibold text-brand-800 dark:text-brand-200">{norma.family.name} · {norma.code} · Edición {norma.edition}</p>
+        <h1 className="text-2xl font-bold">{norma.title}</h1>
+        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <div><dt className="font-semibold">Audiencia</dt><dd>{norma.targetAudience}</dd></div>
+          {norma.profiles && <div><dt className="font-semibold">Perfiles relacionados</dt><dd>{norma.profiles}</dd></div>}
+        </dl>
+        <div className="flex flex-wrap items-center gap-4">
+          {links.length > 0 && (
+            <a href={links[0].url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold underline">
+              Consultar documento oficial <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only"> (abre en otra pestaña)</span>
+            </a>
+          )}
+          <span className="text-sm">{accessLabels[norma.accessType]}</span>
+          <Link href={evaluationUrl} className="inline-flex items-center gap-2 rounded-md bg-brand-700 px-3 py-2 text-sm font-semibold text-white">
+            <CheckSquare className="h-4 w-4" aria-hidden="true" /> Evaluar esta norma
           </Link>
         </div>
-
-        {standard.sections.map((section: any) => (
-          <Card key={section.code}>
-            <CardHeader className="py-4">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">
-                  <span className="font-mono text-brand-600 mr-2">{section.code}:</span>
-                  {section.name}
-                </CardTitle>
-                <Badge variant="outline">{section.items.length} ítems</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <ul className="divide-y divide-gray-100 dark:divide-gray-800 text-sm">
-                {section.items.map((item: any) => (
-                  <li key={item.code} className="py-3 flex flex-col sm:flex-row justify-between gap-2">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-gray-700">{item.code}</span>
-                        <Badge variant="secondary" className="text-[10px]">Rol: {item.targetRole}</Badge>
-                      </div>
-                      <p className="text-gray-800 dark:text-gray-200">{item.statement}</p>
-                      <p className="text-xs text-gray-500">
-                        <strong className="text-gray-700">Evidencia esperada:</strong> {item.expectedDeliverable}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        ))}
+        <p className="text-sm text-gray-700 dark:text-gray-300">Consulta y obtén el documento en su fuente autorizada. ISO-COMPASS presenta una síntesis para uso académico.</p>
       </div>
-    </div>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Propósito y contenido</h2>
+        <p className="font-medium">{norma.purpose}</p>
+        <p>{norma.introduction}</p>
+        {norma.mainContent && <p>{norma.mainContent}</p>}
+        <h3 className="font-semibold">Fuentes consultadas</h3>
+        <ul className="list-inside list-disc space-y-1">
+          {links.map(({ label, url }) => <li key={url}><a className="underline" href={url} target="_blank" rel="noopener noreferrer">{label}<span className="sr-only"> (abre en otra pestaña)</span></a></li>)}
+        </ul>
+        {norma.related.length > 0 && (
+          <div className="space-y-1">
+            <h3 className="font-semibold">Normas vinculadas</h3>
+            <ul className="flex flex-wrap gap-3">
+              {norma.related.map((code) => <li key={code}><Link className="underline" href={'/normas/' + encodeURIComponent(code)}>{code}</Link></li>)}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">Apartados del checklist</h2>
+        {norma.sections.map((section) => (
+          <details key={section.code} className="rounded-lg border px-4 py-3">
+            <summary className="cursor-pointer font-medium">{section.code} · {section.name} ({section.items.length})</summary>
+            <ul className="mt-3 divide-y">
+              {section.items.map((item) => (
+                <li key={item.code} className="space-y-1 py-3 text-sm">
+                  <p><strong>{item.code}</strong> · {item.statement}</p>
+                  <p className="text-gray-700 dark:text-gray-300">{item.expectedDeliverable} · {item.targetRole}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </section>
+    </article>
   );
 }

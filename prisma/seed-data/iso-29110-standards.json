@@ -54,6 +54,18 @@
             }
           ]
         }
+      ],
+      "profiles": "Todos",
+      "mainContent": "Características de las VSE, estructura de la familia y criterios para elegir un perfil.",
+      "related": [
+        "29110-1-2",
+        "29110-2-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-1-1:2024",
+          "url": "https://www.iso.org/standard/85337.html"
+        }
       ]
     },
     {
@@ -66,7 +78,7 @@
       "purpose": "Estandarizar la terminología técnica empleada a lo largo de toda la familia de normas.",
       "introduction": "Esta parte unifica la semántica y definiciones operativas de términos como Producto de Trabajo, Tarea, Rol, Verificación, Validación y Perfil, asegurando un entendimiento común entre clientes y desarrolladores.",
       "officialUrl": "https://www.iso.org/standard/85338.html",
-      "accessType": "ISO_PAID",
+      "accessType": "FREE",
       "sections": [
         {
           "code": "VOC.1",
@@ -105,6 +117,18 @@
             }
           ]
         }
+      ],
+      "profiles": "Todos",
+      "mainContent": "Vocabulario común para identificar procesos, tareas, perfiles y productos de trabajo.",
+      "related": [
+        "29110-1-1",
+        "29110-2-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-1-2:2024",
+          "url": "https://www.iso.org/standard/85338.html"
+        }
       ]
     },
     {
@@ -116,7 +140,7 @@
       "targetAudience": "Productores de normas, organismos de normalización y VSEs avanzadas",
       "purpose": "Definir las reglas y estructura para crear y especializar perfiles de ciclo de vida.",
       "introduction": "Establece el marco conceptual que sustenta la creación de perfiles genéricos y específicos, indicando cómo derivar guías de ingeniería a partir de normas como ISO/IEC/IEEE 12207 e ISO/IEC/IEEE 15288.",
-      "officialUrl": "https://www.iso.org/standard/62731.html",
+      "officialUrl": "https://www.iso.org/standard/62712.html",
       "accessType": "ISO_PAID",
       "sections": [
         {
@@ -156,6 +180,18 @@
             }
           ]
         }
+      ],
+      "profiles": "Todos",
+      "mainContent": "Marco de clasificación y reglas para definir y documentar perfiles de ciclo de vida.",
+      "related": [
+        "29110-1-1",
+        "29110-4-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-2-1:2015",
+          "url": "https://www.iso.org/standard/62712.html"
+        }
       ]
     },
     {
@@ -167,8 +203,8 @@
       "targetAudience": "Evaluadores de procesos, consultores de calidad, auditores internos y gestores de VSEs",
       "purpose": "Proporcionar directrices prácticas para planificar, conducir y documentar evaluaciones ligeras y objetivas de procesos en VSEs, alineadas con el marco ISO/IEC 330xx.",
       "introduction": "Esta guía adapta los principios de evaluación de procesos de la familia ISO/IEC 33002 a la escala y recursos limitados de una VSE (≤ 25 personas). Orienta a los consultores y evaluadores en la aplicación de un método de diagnóstico ligero que evita la sobrecarga documental, priorizando la verificación de evidencias tangibles (productos de trabajo de Gestión del Proyecto e Implementación de Software) y la identificación de brechas reales para formular planes de mejora alcanzables (ISO/IEC, 2020; Laporte, 2016).",
-      "officialUrl": "https://www.iso.org/standard/74211.html",
-      "accessType": "FREE",
+      "officialUrl": "https://www.iso.org/standard/71951.html",
+      "accessType": "ISO_PAID",
       "sections": [
         {
           "code": "EV.1",
@@ -206,6 +242,18 @@
               "targetRole": "GP"
             }
           ]
+        }
+      ],
+      "profiles": "Todos",
+      "mainContent": "Preparación de evaluaciones, revisión de evidencias y comunicación de hallazgos.",
+      "related": [
+        "29110-3-2",
+        "29110-5-1-2"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-3-1:2020",
+          "url": "https://www.iso.org/standard/71951.html"
         }
       ]
     },
@@ -258,6 +306,22 @@
             }
           ]
         }
+      ],
+      "profiles": "Todos",
+      "mainContent": "Esquema de certificación y actualización de 2025 sobre la recertificación trienal.",
+      "related": [
+        "29110-3-1",
+        "29110-4-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-3-2:2018",
+          "url": "https://www.iso.org/standard/62732.html"
+        },
+        {
+          "label": "Enmienda 1:2025",
+          "url": "https://www.iso.org/standard/91116.html"
+        }
       ]
     },
     {
@@ -269,7 +333,7 @@
       "targetAudience": "Líderes de calidad, analistas y desarrolladores",
       "purpose": "Detallar los requisitos normativos ('qué hacer') de los perfiles genéricos de software.",
       "introduction": "Define el conjunto normativo mandatorio que una organización debe implementar para declarar conformidad con cada uno de los cuatro perfiles de software.",
-      "officialUrl": "https://www.iso.org/standard/62733.html",
+      "officialUrl": "https://www.iso.org/standard/67223.html",
       "accessType": "ISO_PAID",
       "sections": [
         {
@@ -308,6 +372,18 @@
               "targetRole": "LT"
             }
           ]
+        }
+      ],
+      "profiles": "Entrada, Básico, Intermedio y Avanzado",
+      "mainContent": "Requisitos y descripciones de perfiles del grupo genérico de software.",
+      "related": [
+        "29110-2-1",
+        "29110-5-1-2"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-4-1:2018",
+          "url": "https://www.iso.org/standard/67223.html"
         }
       ]
     },
@@ -359,6 +435,22 @@
               "targetRole": "PR, CL"
             }
           ]
+        }
+      ],
+      "profiles": "Entrada",
+      "mainContent": "Gestión de proyectos cortos e implementación de software en equipos incipientes.",
+      "related": [
+        "29110-4-1",
+        "29110-5-1-2"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-5-1-1:2012",
+          "url": "https://www.iso.org/standard/60389.html"
+        },
+        {
+          "label": "Edición vigente de 2025 · acceso gratuito",
+          "url": "https://www.iso.org/standard/85420.html"
         }
       ]
     },
@@ -846,6 +938,22 @@
             }
           ]
         }
+      ],
+      "profiles": "Básico",
+      "mainContent": "Planificación, seguimiento y cierre del proyecto, además de requisitos, diseño, construcción, integración y entrega.",
+      "related": [
+        "29110-4-1",
+        "29110-5-4"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-5-1-2:2011",
+          "url": "https://www.iso.org/standard/51153.html"
+        },
+        {
+          "label": "Edición vigente de 2025 · acceso gratuito",
+          "url": "https://www.iso.org/standard/82669.html"
+        }
       ]
     },
     {
@@ -857,8 +965,8 @@
       "targetAudience": "VSEs en crecimiento que gestionan simultáneamente múltiples proyectos de software",
       "purpose": "Añadir capacidades organizacionales para balancear recursos y gestionar riesgos en múltiples proyectos.",
       "introduction": "El Perfil Intermedio extiende el Perfil Básico introduciendo gestión de cartera de proyectos, aseguramiento de la calidad independiente y mediciones cuantitativas para la toma de decisiones.",
-      "officialUrl": "https://www.iso.org/standard/65922.html",
-      "accessType": "FREE",
+      "officialUrl": "https://www.iso.org/standard/69603.html",
+      "accessType": "ISO_PAID",
       "sections": [
         {
           "code": "INT.1",
@@ -897,6 +1005,18 @@
             }
           ]
         }
+      ],
+      "profiles": "Intermedio",
+      "mainContent": "Coordinación de varios proyectos, gestión del negocio, implementación y adquisición.",
+      "related": [
+        "29110-4-1",
+        "29110-5-1-4"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-5-1-3:2017",
+          "url": "https://www.iso.org/standard/69603.html"
+        }
       ]
     },
     {
@@ -908,8 +1028,8 @@
       "targetAudience": "VSEs consolidadas que buscan sostenibilidad, optimización continua e innovación",
       "purpose": "Incorporar prácticas de mejora continua de procesos, innovación y gestión del conocimiento del negocio.",
       "introduction": "El perfil superior de la serie para VSEs. Orienta a la micro y pequeña empresa hacia la excelencia operativa y la competitividad internacional a largo plazo.",
-      "officialUrl": "https://www.iso.org/standard/65923.html",
-      "accessType": "FREE",
+      "officialUrl": "https://www.iso.org/standard/72898.html",
+      "accessType": "ISO_PAID",
       "sections": [
         {
           "code": "ADV.1",
@@ -948,6 +1068,18 @@
             }
           ]
         }
+      ],
+      "profiles": "Avanzado",
+      "mainContent": "Consolidación de la gestión del negocio y madurez de los procesos de la VSE.",
+      "related": [
+        "29110-5-1-3",
+        "29110-4-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-5-1-4:2018",
+          "url": "https://www.iso.org/standard/72898.html"
+        }
       ]
     },
     {
@@ -959,8 +1091,8 @@
       "targetAudience": "VSEs dedicadas al soporte, infraestructura y operación de servicios tecnológicos",
       "purpose": "Adaptar las mejores prácticas de gestión de servicios (estilo ISO/IEC 20000) al contexto de pequeñas empresas.",
       "introduction": "Ofrece directrices para VSEs cuyo giro de negocio no es solo desarrollar software, sino mantener, hospedar y operar servicios informáticos con acuerdos de nivel de servicio (SLA).",
-      "officialUrl": "https://www.iso.org/standard/65924.html",
-      "accessType": "FREE",
+      "officialUrl": "https://www.iso.org/standard/69049.html",
+      "accessType": "ISO_PAID",
       "sections": [
         {
           "code": "SER.1",
@@ -999,6 +1131,18 @@
             }
           ]
         }
+      ],
+      "profiles": "Prestación de servicios",
+      "mainContent": "Planificación, prestación, seguimiento y mejora de los servicios.",
+      "related": [
+        "29110-1-1",
+        "29110-2-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-5-3:2018",
+          "url": "https://www.iso.org/standard/69049.html"
+        }
       ]
     },
     {
@@ -1011,7 +1155,7 @@
       "purpose": "Adaptar prácticas de la serie ISO/IEC 29110 a la entrega iterativa de software en entidades muy pequeñas.",
       "introduction": "La guía presenta cómo reforzar el trabajo ágil con prácticas de la serie ISO/IEC 29110 en proyectos de software que no sean críticos para la seguridad ni para el negocio. Por ejemplo, un equipo que usa Scrum puede vincular los objetivos de cada sprint al plan, registrar en la demo las decisiones del cliente y conservar resultados de las pruebas de cada incremento. En la lista, estos elementos se usan como ejemplos para conectar GP e IS con el trabajo iterativo (ISO/IEC, 2025c).",
       "officialUrl": "https://www.iso.org/standard/82668.html",
-      "accessType": "ISO_PAID",
+      "accessType": "FREE",
       "sections": [
         {
           "code": "AGL.1",
@@ -1050,18 +1194,30 @@
             }
           ]
         }
+      ],
+      "profiles": "Básico",
+      "mainContent": "Integración de las prácticas de gestión e implementación del Perfil Básico con el desarrollo ágil.",
+      "related": [
+        "29110-5-1-2",
+        "29110-4-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-5-4:2025",
+          "url": "https://www.iso.org/standard/82668.html"
+        }
       ]
     },
     {
       "code": "29110-5-6-1",
-      "title": "Guía de ingeniería de sistemas — Perfil de Entrada y Perfil Básico",
-      "shortTitle": "Ingeniería de Sistemas (2015/2014)",
-      "edition": "2015/2014",
+      "title": "Guía de gestión e ingeniería de sistemas del Perfil de Entrada",
+      "shortTitle": "Perfil de Entrada de sistemas",
+      "edition": "2015",
       "category": "GUIDELINES",
       "targetAudience": "VSEs que desarrollan productos ciberfísicos (hardware + software embebido o IoT)",
-      "purpose": "Orientar la ingeniería de sistemas multidisciplinarios en equipos pequeños.",
-      "introduction": "Aborda los desafíos de proyectos integrados donde el software interactúa estrechamente con componentes mecánicos, eléctricos o electrónicos, adaptando las fases de integración y verificación conjunta.",
-      "officialUrl": "https://www.iso.org/standard/62734.html",
+      "purpose": "Orientar un proyecto inicial de ingeniería de sistemas en una VSE.",
+      "introduction": "La guía de Entrada describe cómo organizar un proyecto pequeño y coordinar la definición y realización de un sistema. Puede utilizarse para acordar el alcance, asignar responsabilidades y comprobar la integración de sus elementos (ISO/IEC, 2015).",
+      "officialUrl": "https://www.iso.org/standard/66342.html",
       "accessType": "FREE",
       "sections": [
         {
@@ -1100,6 +1256,80 @@
               "targetRole": "LT"
             }
           ]
+        }
+      ],
+      "profiles": "Entrada de sistemas",
+      "mainContent": "Gestión del proyecto, requisitos del sistema, integración de sus elementos y entrega.",
+      "related": [
+        "29110-5-6-2",
+        "29110-2-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-5-6-1:2015",
+          "url": "https://www.iso.org/standard/66342.html"
+        }
+      ]
+    },
+    {
+      "code": "29110-5-6-2",
+      "title": "Guía de gestión e ingeniería de sistemas del Perfil Básico",
+      "shortTitle": "Perfil Básico de sistemas",
+      "edition": "2014",
+      "category": "GUIDELINES",
+      "targetAudience": "VSEs de ingeniería de sistemas que aplican el Perfil Básico.",
+      "purpose": "Orientar la gestión del proyecto y la definición y realización del sistema.",
+      "introduction": "La guía del Perfil Básico organiza el trabajo de proyectos de ingeniería de sistemas en entidades muy pequeñas. Vincula la planificación del proyecto con la definición, realización y entrega del sistema para mantener trazabilidad entre necesidades y resultados (ISO/IEC, 2014).",
+      "sections": [
+        {
+          "code": "SB.1",
+          "name": "Aplicación del Perfil Básico de sistemas",
+          "items": [
+            {
+              "code": "SB.1.1",
+              "statement": "Acordar los requisitos y criterios de aceptación del sistema.",
+              "expectedDeliverable": "Especificación de requisitos del sistema",
+              "targetRole": "AN, CL"
+            },
+            {
+              "code": "SB.1.2",
+              "statement": "Establecer el plan y controlar los riesgos de la realización del sistema.",
+              "expectedDeliverable": "Plan del proyecto y registro de riesgos",
+              "targetRole": "GP"
+            },
+            {
+              "code": "SB.1.3",
+              "statement": "Definir la arquitectura y las interfaces entre los elementos del sistema.",
+              "expectedDeliverable": "Diseño del sistema e interfaces",
+              "targetRole": "DIS"
+            },
+            {
+              "code": "SB.1.4",
+              "statement": "Integrar elementos y verificar el sistema con respecto a sus requisitos.",
+              "expectedDeliverable": "Resultados de integración y verificación",
+              "targetRole": "LT, ET"
+            },
+            {
+              "code": "SB.1.5",
+              "statement": "Validar el resultado con el cliente y registrar la entrega acordada.",
+              "expectedDeliverable": "Registro de validación y aceptación",
+              "targetRole": "GP, CL"
+            }
+          ]
+        }
+      ],
+      "officialUrl": "https://www.iso.org/standard/63371.html",
+      "accessType": "FREE",
+      "profiles": "Básico de sistemas",
+      "mainContent": "Gestión del proyecto y definición y realización de sistemas en el Perfil Básico.",
+      "related": [
+        "29110-5-6-1",
+        "29110-2-1"
+      ],
+      "sources": [
+        {
+          "label": "ISO/IEC 29110-5-6-2:2014",
+          "url": "https://www.iso.org/standard/63371.html"
         }
       ]
     }

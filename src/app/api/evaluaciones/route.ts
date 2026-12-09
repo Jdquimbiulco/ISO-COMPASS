@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sameOrigin } from '@/lib/same-origin';
 import { EvaluationError, EvaluationData, MAX_EVIDENCE_BYTES, getEvaluationUser } from '@/services/evaluation.service';
 
 const createEvaluation = z.object({
@@ -24,9 +25,7 @@ const saveResponse = z.object({
 
 export async function POST(request: Request) {
   try {
-    const origin = request.headers.get('origin');
-    const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
-    if (!origin || new URL(origin).host !== host) {
+    if (!sameOrigin(request)) {
       return Response.json({ error: 'Origen de solicitud no permitido.' }, { status: 403 });
     }
     const user = await getEvaluationUser();
