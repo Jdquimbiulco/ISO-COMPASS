@@ -1,4 +1,4 @@
-import { ComplianceCalculationResult, ItemResponseInput, ResponseValue } from './types';
+import { ComplianceCalculationResult, ResponseValue } from './types';
 import { evaluateComplianceStatus } from './status-evaluator';
 
 /**
@@ -9,7 +9,7 @@ import { evaluateComplianceStatus } from './status-evaluator';
  * @param totalExpectedItems Total de ítems configurados en la norma (T)
  */
 export function calculateCompliance(
-  responses: Array<{ value: ResponseValue }>,
+  responses: Array<{ value: ResponseValue; hasEvidence?: boolean }>,
   totalExpectedItems?: number
 ): ComplianceCalculationResult {
   const total = totalExpectedItems ?? responses.length;
@@ -49,7 +49,9 @@ export function calculateCompliance(
   percentage = Math.max(0, Math.min(100, Math.round(percentage * 100) / 100));
 
   // Evaluar estado correspondiente
-  const statusInfo = evaluateComplianceStatus(percentage, responses.length === 0);
+  const missingEvidence = responses.some(({ value, hasEvidence }) => value === 'C' && hasEvidence === false);
+  const statusPercentage = score < applicableItems ? Math.min(99.99, percentage) : percentage;
+  const statusInfo = evaluateComplianceStatus(statusPercentage, responses.length === 0 || applicableItems === 0, missingEvidence);
 
   return {
     totalItems: total,

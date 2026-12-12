@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { LoginRequiredToast } from '@/components/auth/login-required-toast';
 
 export const metadata: Metadata = {
   title: 'ISO-COMPASS | Sistema Guía ISO/IEC 29110',
@@ -13,7 +14,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
-      <body className="min-h-screen bg-gray-50 dark:bg-gray-950 font-sans">{children}</body>
+      <body className="min-h-screen bg-background font-sans dark:bg-gray-950 dark:text-gray-100">
+        {children}
+        <LoginRequiredToast />
+      </body>
     </html>
   );
 }
