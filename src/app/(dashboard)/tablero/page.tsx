@@ -1,26 +1,19 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { loginRequiredUrl } from '@/lib/access';
 import { ComplianceCharts } from '@/components/evaluations/compliance-charts';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { EvaluationData, getEvaluationResults, getEvaluationUser } from '@/services/evaluation.service';
+import { EvaluationData, getEvaluationContext, getEvaluationResults } from '@/services/evaluation.service';
 
 export const dynamic = 'force-dynamic';
 
 export default async function TableroPage({ searchParams }: { searchParams: { evaluacion?: string } }) {
   const heading = <h1 className="text-2xl font-bold">Tablero de cumplimiento</h1>;
-  const user = await getEvaluationUser();
-  if (!user) {
-    return (
-      <div className="space-y-3">
-        {heading}
-        <p><Link href="/login" className="text-brand-700 underline dark:text-brand-300">Inicia sesión</Link> para ver el avance de las evaluaciones.</p>
-      </div>
-    );
-  }
+  const context = await getEvaluationContext(typeof searchParams.evaluacion === 'string' ? searchParams.evaluacion : undefined);
+  if (!context) redirect(loginRequiredUrl('/tablero'));
 
-  const evaluations = await EvaluationData.list(user);
-  const selected = typeof searchParams.evaluacion === 'string' ? searchParams.evaluacion : evaluations[0]?.id;
-  const evaluation = selected ? await EvaluationData.get(user, selected) : null;
+  const { user, evaluations, evaluation, selected } = context;
   if (!evaluation) {
     return (
       <div className="space-y-3">
@@ -115,6 +108,7 @@ export default async function TableroPage({ searchParams }: { searchParams: { ev
       <ComplianceCharts distribution={distribution} processes={processes} />
       <nav aria-label="Descargar evaluación" className="flex flex-wrap gap-4 text-sm">
         <a className="underline" href={reportUrl + 'pdf'}>Descargar PDF</a>
+        <a className="underline" href={reportUrl + 'xlsx'}>Descargar Excel</a>
         <a className="underline" href={reportUrl + 'csv'}>Descargar CSV</a>
       </nav>
       {history.length > 1 && (

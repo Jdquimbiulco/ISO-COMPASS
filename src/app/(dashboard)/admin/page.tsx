@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { loginRequiredUrl } from '@/lib/access';
 import { AdminForm } from '@/components/admin/admin-form';
 import { AdminService } from '@/services/admin.service';
 import { AuthService } from '@/services/auth.service';
@@ -98,7 +99,7 @@ const detailsClass = 'space-y-3 rounded-lg border p-3 [&>summary]:cursor-pointer
 
 export default async function AdminPage() {
   const user = await AuthService.getAuthenticatedSession();
-  if (!user) return <p><Link href="/login" className="underline">Inicia sesión</Link> para administrar el sistema.</p>;
+  if (!user) redirect(loginRequiredUrl('/admin'));
   if (!AuthService.getPermissions(user.role).canManageUsers) return <p>Esta sección requiere una cuenta administradora.</p>;
 
   const { users, families } = await AdminService.getDashboardData();

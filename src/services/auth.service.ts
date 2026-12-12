@@ -1,7 +1,9 @@
+import * as React from 'react';
 import { cookies } from 'next/headers';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { hashPassword, verifyPassword, getRolePermissions, type UserRole } from '@/core/rbac';
 import { getPrismaClient } from '@/lib/prisma';
+import { SESSION_COOKIE_NAME } from '@/lib/access';
 
 export interface SessionUser {
   id: string;
@@ -11,7 +13,6 @@ export interface SessionUser {
 }
 
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
-const SESSION_COOKIE_NAME = 'iso_compass_session';
 const DEVELOPMENT_SECRET = 'iso-compass-super-secret-key-development-2026';
 export const DEVELOPMENT_PASSWORD = 'Password123!';
 
@@ -47,17 +48,27 @@ export function verifySessionToken(token: string): string | null {
   }
 }
 
+/**
+ * Una sola consulta de la cuenta por solicitud: el layout y la página comparten el resultado
+ * (React `cache`), y el rol se lee siempre desde la base de datos.
+ */
+const perRequest: <T extends (...args: never[]) => unknown>(fn: T) => T =
+  (React as { cache?: <T>(fn: T) => T }).cache ?? ((fn) => fn); // fuera de Next (pruebas) no memoriza
+
+const loadSessionUser = perRequest(async (id: string): Promise<SessionUser | null> => {
+  const client = getPrismaClient();
+  if (!client) return null;
+  return client.user.findUnique({
+    where: { id },
+    select: { id: true, name: true, email: true, role: true },
+  });
+});
+
 export class AuthService {
   static async getAuthenticatedSession(): Promise<SessionUser | null> {
     const token = cookies().get(SESSION_COOKIE_NAME)?.value;
     const id = token ? verifySessionToken(token) : null;
-    if (!id) return null;
-    const client = getPrismaClient();
-    if (!client) return null;
-    return client.user.findUnique({
-      where: { id },
-      select: { id: true, name: true, email: true, role: true },
-    });
+    return id ? loadSessionUser(id) : null;
   }
 
   static async authenticateUser(email: string, password: string): Promise<SessionUser | null> {

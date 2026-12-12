@@ -1,13 +1,17 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpen, CheckSquare, Compass, Layers3, Workflow } from 'lucide-react';
+import { ProtectedLink } from '@/components/auth/protected-link';
+import { UserMenu } from '@/components/layout/user-menu';
+import { AuthService } from '@/services/auth.service';
 import styles from './home.module.css';
 
 const modules = [
   {
     href: '/biblioteca',
     name: 'Biblioteca digital',
-    description: 'Consulta las 13 partes de la serie, sus fichas técnicas y los enlaces oficiales.',
+    description: 'Consulta las 14 partes de la serie, sus fichas técnicas y los enlaces oficiales.',
     icon: BookOpen,
+    public: true,
   },
   {
     href: '/evaluaciones',
@@ -23,7 +27,13 @@ const modules = [
   },
 ];
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  // Con sesión iniciada se muestra el perfil en lugar del botón de acceso.
+  const user = await AuthService.getAuthenticatedSession().catch(() => null);
+  const authenticated = Boolean(user);
+
   return (
     <div className={styles.site}>
       <header className={styles.header}>
@@ -34,12 +44,16 @@ export default function HomePage() {
           </Link>
           <nav aria-label="Navegación principal" className={styles.navigation}>
             <Link href="/biblioteca">Biblioteca</Link>
-            <Link href="/evaluaciones">Evaluaciones</Link>
-            <Link href="/tablero">Tablero</Link>
+            <ProtectedLink href="/evaluaciones" authenticated={authenticated}>Evaluaciones</ProtectedLink>
+            <ProtectedLink href="/tablero" authenticated={authenticated}>Tablero</ProtectedLink>
           </nav>
-          <Link href="/login" className={styles.access}>
-            Iniciar sesión <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+          {user ? (
+            <UserMenu user={user} />
+          ) : (
+            <Link href="/login" className={styles.access}>
+              Iniciar sesión <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </header>
 
@@ -91,14 +105,14 @@ export default function HomePage() {
             <h2 id="modules-title">Módulos de trabajo</h2>
           </div>
           <ul className={styles.moduleGrid}>
-            {modules.map(({ href, name, description, icon: Icon }) => (
+            {modules.map(({ href, name, description, icon: Icon, public: open }) => (
               <li key={href}>
-                <Link href={href} className={styles.module}>
+                <ProtectedLink href={href} authenticated={authenticated || Boolean(open)} className={styles.module}>
                   <span className={styles.moduleIcon}><Icon size={21} aria-hidden="true" /></span>
                   <span className={styles.moduleName}>{name}</span>
                   <span className={styles.moduleDescription}>{description}</span>
                   <ArrowUpRight className={styles.moduleArrow} size={19} aria-hidden="true" />
-                </Link>
+                </ProtectedLink>
               </li>
             ))}
           </ul>
@@ -108,8 +122,10 @@ export default function HomePage() {
       <footer className={styles.footer}>
         <div>
           <p><strong>ISO-COMPASS</strong> <span>·</span> Universidad de las Fuerzas Armadas ESPE</p>
-          <Link href="/reportes">Reportes <ArrowUpRight size={14} aria-hidden="true" /></Link>
-          <Link href="/admin">Administración <ArrowUpRight size={14} aria-hidden="true" /></Link>
+          <ProtectedLink href="/reportes" authenticated={authenticated}>Reportes <ArrowUpRight size={14} aria-hidden="true" /></ProtectedLink>
+          {(!user || user.role === 'ADMIN') && (
+            <ProtectedLink href="/admin" authenticated={authenticated}>Administración <ArrowUpRight size={14} aria-hidden="true" /></ProtectedLink>
+          )}
         </div>
       </footer>
     </div>

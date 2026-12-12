@@ -45,3 +45,5 @@ dev.db-journal
 # Uploaded evidences
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+/.next-*/

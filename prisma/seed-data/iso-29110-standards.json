@@ -76,7 +76,7 @@
       "category": "OVERVIEW",
       "targetAudience": "VSEs, clientes, evaluadores y redactores de normas",
       "purpose": "Estandarizar la terminología técnica empleada a lo largo de toda la familia de normas.",
-      "introduction": "Esta parte unifica la semántica y definiciones operativas de términos como Producto de Trabajo, Tarea, Rol, Verificación, Validación y Perfil, asegurando un entendimiento común entre clientes y desarrolladores.",
+      "introduction": "La edición 2024 de la Parte 1-2 reemplaza el vocabulario previo y unifica de forma transversal los términos técnicos empleados en toda la serie ISO/IEC 29110. Establece definiciones operativas precisas para conceptos clave como Entidad Muy Pequeña (VSE), Producto de Trabajo, Actividad, Tarea, Rol, Línea Base, Verificación y Validación, evitando ambigüedades contractuales entre clientes, equipos de ingeniería, evaluadores y proveedores de herramientas (ISO/IEC, 2024b; Laporte, 2016).",
       "officialUrl": "https://www.iso.org/standard/85338.html",
       "accessType": "FREE",
       "sections": [
@@ -139,7 +139,7 @@
       "category": "FRAMEWORK",
       "targetAudience": "Productores de normas, organismos de normalización y VSEs avanzadas",
       "purpose": "Definir las reglas y estructura para crear y especializar perfiles de ciclo de vida.",
-      "introduction": "Establece el marco conceptual que sustenta la creación de perfiles genéricos y específicos, indicando cómo derivar guías de ingeniería a partir de normas como ISO/IEC/IEEE 12207 e ISO/IEC/IEEE 15288.",
+      "introduction": "Define la arquitectura normativa y las reglas metodológicas para construir, documentar y especializar perfiles de ciclo de vida orientados a VSEs. Explica cómo derivar subconjuntos coherentes de procesos desde estándares internacionales extensos como ISO/IEC/IEEE 12207 (ciclo de vida del software) e ISO/IEC/IEEE 15288 (ciclo de vida de sistemas), organizando el Grupo de Perfiles Genéricos en cuatro niveles progresivos sin perder trazabilidad ni rigor técnico (ISO/IEC, 2015a; Laporte, 2016).",
       "officialUrl": "https://www.iso.org/standard/62712.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -332,7 +332,7 @@
       "category": "SPECIFICATIONS",
       "targetAudience": "Líderes de calidad, analistas y desarrolladores",
       "purpose": "Detallar los requisitos normativos ('qué hacer') de los perfiles genéricos de software.",
-      "introduction": "Define el conjunto normativo mandatorio que una organización debe implementar para declarar conformidad con cada uno de los cuatro perfiles de software.",
+      "introduction": "A diferencia de las guías de la serie 5, que explican cómo aplicar las prácticas, la Parte 4-1 es el documento normativo del grupo de perfiles genéricos: reúne los requisitos verificables que un auditor contrasta al evaluar a una VSE. Sus requisitos se obtienen seleccionando y recortando elementos de procesos de ISO/IEC/IEEE 12207 y de productos de información de ISO/IEC/IEEE 15289 desde la perspectiva de un único proyecto, de modo que la entidad no tenga que adoptar esas normas completas. La segunda edición (2018) reemplaza a la de 2011, fue confirmada en su revisión de 2024 y es la referencia contra la que se certifica la conformidad, siempre acompañada de su guía de gestión e ingeniería correspondiente, por ejemplo la del Perfil Básico (ISO/IEC, 2018a).",
       "officialUrl": "https://www.iso.org/standard/67223.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -395,7 +395,7 @@
       "category": "GUIDELINES",
       "targetAudience": "Startups, emprendedores y microempresas (1 a 5 personas)",
       "purpose": "Orientar la gestión y la implementación de software en los primeros proyectos de una entidad muy pequeña.",
-      "introduction": "Un equipo que empieza puede acordar entregas pequeñas, repartir responsabilidades y probar cada incremento con el cliente antes de cerrarlo. La guía organiza estas prácticas en dos procesos, Gestión del Proyecto e Implementación de Software. Un equipo de una a cinco personas es un ejemplo de aplicación, dentro del alcance de la serie para entidades de hasta 25 personas. El catálogo presenta el informe de 2012 solicitado por la guía académica. ISO publicó una edición de reemplazo en 2025 (ISO/IEC, 2012, 2025a).",
+      "introduction": "Un equipo que empieza puede acordar entregas pequeñas, repartir responsabilidades y probar cada incremento con el cliente antes de cerrarlo. La guía organiza estas prácticas en dos procesos, Gestión del Proyecto e Implementación de Software. Un equipo de una a cinco personas es un ejemplo de aplicación, dentro del alcance de la serie para entidades de hasta 25 personas. El catálogo presenta el informe de 2012 solicitado por la guía académica. ISO publicó una edición de reemplazo en 2025 (ISO/IEC, 2012, 2025d).",
       "officialUrl": "https://www.iso.org/standard/60389.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -462,7 +462,7 @@
       "category": "GUIDELINES",
       "targetAudience": "VSEs que ejecutan un solo proyecto de software a la vez con un equipo pequeño",
       "purpose": "Dar a una entidad pequeña una forma de organizar un proyecto de software y comprobar sus resultados desde el acuerdo inicial hasta la entrega.",
-      "introduction": "Gestión del Proyecto (GP) transforma el acuerdo con el cliente en un plan, registra avances y cambios y deja constancia de la aceptación. Implementación de Software (IS) lleva los requisitos a diseño, código, pruebas y entrega. El informe de 2011 organiza GP en cuatro actividades e IS en seis. Cada ítem de esta ficha identifica una tarea y propone evidencia para revisarla. ISO publicó una edición de reemplazo en 2025 (ISO/IEC, 2011, 2025b).",
+      "introduction": "Gestión del Proyecto (GP) transforma el acuerdo con el cliente en un plan, registra avances y cambios y deja constancia de la aceptación. Implementación de Software (IS) lleva los requisitos a diseño, código, pruebas y entrega. El informe de 2011 organiza GP en cuatro actividades e IS en seis. Cada ítem de esta ficha identifica una tarea y propone evidencia para revisarla. ISO publicó una edición de reemplazo en 2025 (ISO/IEC, 2011, 2025c).",
       "officialUrl": "https://www.iso.org/standard/51153.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -964,7 +964,7 @@
       "category": "GUIDELINES",
       "targetAudience": "VSEs en crecimiento que gestionan simultáneamente múltiples proyectos de software",
       "purpose": "Añadir capacidades organizacionales para balancear recursos y gestionar riesgos en múltiples proyectos.",
-      "introduction": "El Perfil Intermedio extiende el Perfil Básico introduciendo gestión de cartera de proyectos, aseguramiento de la calidad independiente y mediciones cuantitativas para la toma de decisiones.",
+      "introduction": "Cuando una VSE deja de trabajar en un solo proyecto y empieza a sostener varios a la vez, la planificación aislada por proyecto ya no basta. El Perfil Intermedio parte de la guía del Perfil Básico y la amplía: modifica o agrega procesos, tareas, roles y productos de trabajo para cubrir cuatro frentes, que son la gestión del negocio, la gestión de proyectos, la implementación de software y la adquisición. En la práctica esto significa repartir personas y recursos entre proyectos, revisar la calidad de los procesos de forma independiente, aprovechar mediciones y lecciones aprendidas, y administrar los acuerdos con proveedores. Presupone que el lector conoce el Perfil Básico y aplica a software no crítico; el informe técnico de 2017 se encuentra en revisión para convertirse en Norma Internacional (ISO/IEC, 2017).",
       "officialUrl": "https://www.iso.org/standard/69603.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -1027,7 +1027,7 @@
       "category": "GUIDELINES",
       "targetAudience": "VSEs consolidadas que buscan sostenibilidad, optimización continua e innovación",
       "purpose": "Incorporar prácticas de mejora continua de procesos, innovación y gestión del conocimiento del negocio.",
-      "introduction": "El perfil superior de la serie para VSEs. Orienta a la micro y pequeña empresa hacia la excelencia operativa y la competitividad internacional a largo plazo.",
+      "introduction": "Constituye el cuarto y máximo nivel de madurez del grupo de perfiles genéricos para VSEs que ya dominan el Perfil Intermedio y buscan consolidarse como negocios sostenibles y competitivos. Incorpora prácticas de gestión estratégica, reutilización sistemática de activos de software, medición cuantitativa para la mejora continua, retención de talento humano y continuidad del negocio frente a contingencias (ISO/IEC, 2018c; Laporte, 2016).",
       "officialUrl": "https://www.iso.org/standard/72898.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -1090,7 +1090,7 @@
       "category": "GUIDELINES",
       "targetAudience": "VSEs dedicadas al soporte, infraestructura y operación de servicios tecnológicos",
       "purpose": "Adaptar las mejores prácticas de gestión de servicios (estilo ISO/IEC 20000) al contexto de pequeñas empresas.",
-      "introduction": "Ofrece directrices para VSEs cuyo giro de negocio no es solo desarrollar software, sino mantener, hospedar y operar servicios informáticos con acuerdos de nivel de servicio (SLA).",
+      "introduction": "No todas las VSEs viven de desarrollar software: muchas mantienen, operan o dan soporte a servicios tecnológicos. Para ellas, la Parte 5-3 organiza la prestación del servicio en cuatro procesos: Gobernanza, que fija la dirección y los compromisos del servicio; Control del Servicio, que planifica y vigila su entrega y su disponibilidad; Relación con el Servicio, que gestiona los acuerdos y los niveles pactados con el cliente; e Incidentes del Servicio, que registra y resuelve las interrupciones. Las guías de software y de sistemas de la serie remiten a esta parte cuando la VSE quiere ofrecer servicios después de que el cliente acepta el producto. La guía debe adaptarse a cada organización, y la numeración de sus procesos solo sirve para identificarlos, no para imponer un orden (ISO/IEC, 2018b).",
       "officialUrl": "https://www.iso.org/standard/69049.html",
       "accessType": "ISO_PAID",
       "sections": [
@@ -1153,7 +1153,7 @@
       "category": "GUIDELINES",
       "targetAudience": "VSEs que adoptan marcos ágiles (Scrum, Kanban, XP) manteniendo la disciplina de calidad",
       "purpose": "Adaptar prácticas de la serie ISO/IEC 29110 a la entrega iterativa de software en entidades muy pequeñas.",
-      "introduction": "La guía presenta cómo reforzar el trabajo ágil con prácticas de la serie ISO/IEC 29110 en proyectos de software que no sean críticos para la seguridad ni para el negocio. Por ejemplo, un equipo que usa Scrum puede vincular los objetivos de cada sprint al plan, registrar en la demo las decisiones del cliente y conservar resultados de las pruebas de cada incremento. En la lista, estos elementos se usan como ejemplos para conectar GP e IS con el trabajo iterativo (ISO/IEC, 2025c).",
+      "introduction": "La guía presenta cómo reforzar el trabajo ágil con prácticas de la serie ISO/IEC 29110 en proyectos de software que no sean críticos para la seguridad ni para el negocio. Por ejemplo, un equipo que usa Scrum puede vincular los objetivos de cada sprint al plan, registrar en la demo las decisiones del cliente y conservar resultados de las pruebas de cada incremento. En la lista, estos elementos se usan como ejemplos para conectar GP e IS con el trabajo iterativo (ISO/IEC, 2025b).",
       "officialUrl": "https://www.iso.org/standard/82668.html",
       "accessType": "FREE",
       "sections": [
@@ -1216,7 +1216,7 @@
       "category": "GUIDELINES",
       "targetAudience": "VSEs que desarrollan productos ciberfísicos (hardware + software embebido o IoT)",
       "purpose": "Orientar un proyecto inicial de ingeniería de sistemas en una VSE.",
-      "introduction": "La guía de Entrada describe cómo organizar un proyecto pequeño y coordinar la definición y realización de un sistema. Puede utilizarse para acordar el alcance, asignar responsabilidades y comprobar la integración de sus elementos (ISO/IEC, 2015).",
+      "introduction": "La Parte 5-6-1 lleva la lógica de la serie a proyectos cuyo producto no es solo software, sino un sistema en el que el código convive con componentes electrónicos, mecánicos o de comunicaciones. Corresponde al Perfil de Entrada, pensado para entidades que inician o que tienen proyectos muy pequeños. Toma como base los procesos de ciclo de vida de sistemas de ISO/IEC/IEEE 15288 y pone el acento en acordar el alcance con el cliente, definir las interfaces entre los elementos e integrar el sistema por etapas. Está dirigida a desarrollos no críticos y se encuentra en revisión para publicarse como Norma Internacional (ISO/IEC, 2015b).",
       "officialUrl": "https://www.iso.org/standard/66342.html",
       "accessType": "FREE",
       "sections": [
@@ -1279,7 +1279,7 @@
       "category": "GUIDELINES",
       "targetAudience": "VSEs de ingeniería de sistemas que aplican el Perfil Básico.",
       "purpose": "Orientar la gestión del proyecto y la definición y realización del sistema.",
-      "introduction": "La guía del Perfil Básico organiza el trabajo de proyectos de ingeniería de sistemas en entidades muy pequeñas. Vincula la planificación del proyecto con la definición, realización y entrega del sistema para mantener trazabilidad entre necesidades y resultados (ISO/IEC, 2014).",
+      "introduction": "La Parte 5-6-2 aplica el Perfil Básico a la ingeniería de sistemas: orienta a una VSE que desarrolla un único proyecto con un solo equipo cuando el producto combina hardware y software. Al igual que su par de Entrada, parte de ISO/IEC/IEEE 15288 y vincula la gestión del proyecto con la definición, realización, integración, verificación y validación del sistema completo, de modo que se conserve la trazabilidad entre las necesidades del cliente y los elementos entregados. Se dirige a desarrollos no críticos y también está en revisión para convertirse en Norma Internacional (ISO/IEC, 2014).",
       "sections": [
         {
           "code": "SB.1",

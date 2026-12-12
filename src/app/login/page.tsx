@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { safeNextPath } from '@/lib/access';
 import { ShieldCheck, Lock, Mail, KeyRound, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -54,7 +55,9 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      router.push(data.user?.role === 'ADMIN' ? '/admin' : '/evaluaciones');
+      // Vuelve a la sección que se pidió antes de iniciar sesión, si la hay.
+      const next = safeNextPath(new URLSearchParams(window.location.search).get('next'));
+      router.push(next ?? (data.user?.role === 'ADMIN' ? '/admin' : '/evaluaciones'));
       router.refresh();
     } catch {
       setError('Error de conexión con el servidor.');

@@ -13,7 +13,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "test": "tsx --test tests/compliance-calculator.test.mjs"
+    "test": "tsx --test tests/compliance-calculator.test.mjs \"tests/unit/*.test.ts\" \"tests/integration/*.test.ts\""
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

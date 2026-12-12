@@ -18,7 +18,7 @@ El sistema permite:
 2. **Acceder a los documentos oficiales** respetando escrupulosamente los derechos de autor de ISO e IEC (distinguiendo entre documentos de acceso libre y del catálogo de pago).
 3. **Evaluar el cumplimiento** apartado por apartado mediante listas de verificación interactivas (`Cumple`, `Cumple parcialmente`, `No cumple`, `No aplica`) adjuntando evidencias trazables.
 4. **Calcular el porcentaje y estado de madurez** de forma automatizada mediante una fórmula estandarizada.
-5. **Identificar brechas (*gaps*)** y generar reportes ejecutivos en PDF y hojas de cálculo (CSV/Excel).
+5. **Identificar brechas (*gaps*)** y generar reportes en PDF, Excel (.xlsx) y CSV.
 
 ---
 
@@ -36,7 +36,7 @@ El sistema permite:
    * $T$: Total de ítems evaluables de la norma.
    * $NA$: Número de ítems que **No aplican** (se restan del denominador).
    * *Caso Borde:* Si $(T - NA) \le 0$ o no hay ítems evaluados, el resultado debe ser `0.00%` (nunca `NaN` ni `Infinity`).
-   * *Código fuente oficial:* `src/core/compliance-calculator.ts` con pruebas unitarias en `tests/compliance-calculator.test.mjs`.
+   * *Código fuente oficial:* `src/core/compliance-calculator.ts` con pruebas unitarias en `tests/unit/compliance-calculator.test.ts` y `tests/compliance-calculator.test.mjs`.
 
 2. **RANGOS OFICIALES DE ESTADO DE APLICACIÓN (TABLA 4):**
    El estado se asigna automáticamente según el porcentaje obtenido:
@@ -77,7 +77,7 @@ Para garantizar la cobertura completa de los 7 módulos del software y el cumpli
 
 ---
 
-### 3.2 Asignación para Revisión y Paráfrasis de las 13 Normas (Control Anti-Plagio)
+### 3.2 Asignación para Revisión y Paráfrasis de las Normas (Control Anti-Plagio)
 
 > [!CAUTION]  
 > **Criterio de Evaluación Crítico (Sección 10 de la Guía):**  
@@ -113,36 +113,46 @@ ISO-COMPASS/
 │   ├── schema.prisma                  # Modelos de datos: Family, Standard, Section, Item, Org, Evaluation, Evidence, User
 │   ├── seed.ts                        # Script de inicialización de datos
 │   └── seed-data/
-│       └── iso-29110-standards.json   # 13 partes de la norma + Perfil Básico GP/IS
+│       └── iso-29110-standards.json   # 14 partes de la norma + Perfil Básico GP/IS (67 tareas)
 ├── src/
 │   ├── app/                           # [CAPA PRESENTACIÓN - Next.js App Router]
 │   │   ├── (dashboard)/
-│   │   │   ├── biblioteca/            # M1: Libro interactivo y catálogo
+│   │   │   ├── biblioteca/            # M1: Índice por capítulos, buscador y mapa de la familia
 │   │   │   ├── normas/[code]/         # M2 & M3: Ficha técnica y botón oficial
 │   │   │   ├── evaluaciones/          # M4: Listas de verificación
 │   │   │   ├── tablero/               # M5: Tablero de estado, métricas y brechas
-│   │   │   ├── reportes/              # M6: Exportación formal PDF / Excel
+│   │   │   ├── reportes/              # M6: Exportación PDF / Excel / CSV
 │   │   │   └── admin/                 # M7: Administración y roles
 │   │   ├── globals.css                # Estilos base Tailwind CSS
 │   │   ├── layout.tsx                 # Layout principal
-│   │   └── page.tsx                   # Página de bienvenida / dashboard
+│   │   ├── api/                       # auth, admin, evaluaciones, reportes/[id]?formato=pdf|xlsx|csv
+│   │   └── page.tsx                   # Página de bienvenida (menú de usuario si hay sesión)
 │   ├── components/                    # [CAPA PRESENTACIÓN - Componentes UI]
 │   │   ├── ui/                        # Componentes atómicos (Button, Card, Badge)
-│   │   └── layout/                    # Sidebar de navegación y Header
+│   │   ├── biblioteca/family-map.tsx  # Mapa por capítulos y ruta de perfiles
+│   │   └── layout/                    # Sidebar, Header y menú de usuario
 │   ├── core/                          # [CAPA LÓGICA DE NEGOCIO - Dominio Puro]
 │   │   ├── types.ts                   # Interfaces y tipos del dominio
 │   │   ├── compliance-calculator.ts   # Implementación exacta de la fórmula matemática
 │   │   ├── status-evaluator.ts        # Asignación de estados según Tabla 4
-│   │   └── gap-analyzer.ts            # Detección y priorización de brechas (NC / P)
+│   │   ├── gap-analyzer.ts            # Detección y priorización de brechas (NC / P)
+│   │   └── rbac.ts                    # Roles, permisos y bcrypt
 │   ├── services/                      # [Servicios de Orquestación]
 │   │   ├── standards.service.ts
 │   │   ├── evaluation.service.ts
-│   │   └── reports.service.ts
+│   │   ├── reports.service.ts         # PDF (jspdf), Excel (xlsx) y CSV
+│   │   ├── auth.service.ts
+│   │   └── admin.service.ts
+│   ├── data/standard-chapters.ts      # Capítulos de la familia y ruta de perfiles
 │   └── lib/                           # [CAPA DATOS Y UTILIDADES]
 │       ├── prisma.ts                  # Instancia singleton de Prisma Client
+│       ├── evaluations-data.ts        # Consultas y escritura de evaluaciones
 │       └── utils.ts                   # Utilidades de formato
-├── tests/                             # [PRUEBAS UNITARIAS AUTOMATIZADAS]
-│   └── compliance-calculator.test.mjs # Pruebas del motor de cálculo de la fórmula
+├── tests/                             # [PRUEBAS AUTOMATIZADAS: 77 casos]
+│   ├── unit/                          # Fórmula, estados, brechas, RBAC, catálogo, capítulos, reportes
+│   ├── integration/                   # Piloto AndesTech: evaluación → tablero → reportes
+│   ├── helpers/andestech-fixture.ts   # Datos de los dos ciclos de AndesTech
+│   └── compliance-calculator.test.mjs # Pruebas originales del motor de cálculo
 ├── docker-compose.yml                 # Contenedor opcional PostgreSQL
 ├── package.json
 └── README.md
@@ -201,7 +211,7 @@ Esta guía es universal para cualquier sistema operativo (**Windows, macOS o Lin
 
    En el entorno de entrega, configura `AUTH_SECRET`, `DATABASE_URL` y `DIRECT_URL` para ese entorno. Si necesitas provisionar usuarios iniciales, define por separado `SEED_ADMIN_PASSWORD`, `SEED_EVALUATOR_PASSWORD` y `SEED_CONSULTANT_PASSWORD` durante el seed. La aplicación requiere inicio de sesión y verifica el rol vigente en la base.
 
-6. **Ejecutar las pruebas unitarias automatizadas:**
+6. **Ejecutar las pruebas automatizadas (77 casos, no necesitan base de datos):**
    ```bash
    npm test
    ```
@@ -236,11 +246,11 @@ Para garantizar que el equipo trabaje de forma ordenada y que el docente dispong
 
 | Módulo / Criterio | Peso | Meta para 100% (Excelente) |
 | :--- | :---: | :--- |
-| **M1 & M2. Biblioteca y Fichas** | **20%** | Las 13 partes de la Tabla 6 cargadas, con redacción propia (paráfrasis), propósito, audiencia y mapa interactivo. |
+| **M1 & M2. Biblioteca y Fichas** | **20%** | Las 14 partes de la Tabla 6 cargadas, con redacción propia (paráfrasis), propósito, audiencia y mapa interactivo. |
 | **M3. Acceso a Documentos** | **10%** | Botón funcional en cada norma con enlaces oficiales verificados y respeto a derechos de autor. |
 | **M4. Listas de Verificación** | **20%** | Todos los apartados con selección de 4 estados (C, P, NC, NA), soporte para evidencias y observaciones. |
 | **M5. Tablero de Estado** | **15%** | Cálculo exacto según la fórmula, estados automáticos (Tabla 4) y gráficos claros. |
-| **M6 & M7. Reportes y Admin** | **10%** | Exportación a PDF/Excel y administración de normas/usuarios con roles RBAC. |
+| **M6 & M7. Reportes y Admin** | **10%** | Exportación a PDF/Excel/CSV y administración de normas/usuarios con roles RBAC. |
 | **Calidad Técnica** | **10%** | Arquitectura en 3 capas, pruebas unitarias automatizadas passing, repositorio Git ordenado y README claro. |
 | **Evidencias ISO/IEC 29110** | **10%** | Productos de trabajo de GP e IS completos y coherentes generados durante el proyecto. |
 | **Presentación y Demo** | **5%** | Demostración fluida en vivo de 10 minutos. |
@@ -256,3 +266,9 @@ El borrador de aceptación de la versión 2.0 acompaña las evidencias verificad
 - [Evaluación demostrativa de AndesTech](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.pdf) · [Matriz CSV](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.csv)
 - [Presentación para la defensa](1.%20Documentaci%C3%B3n/11_Defensa_ISO_COMPASS.pptx)
 - [Paquete de evidencias GP e IS](1.%20Documentaci%C3%B3n/12_Evidencias_GP_IS_v2.zip)
+- [Documento de arquitectura (IS.3)](1.%20Documentaci%C3%B3n/13_Documento_Arquitectura_Software_IS3.md)
+- [Matriz de trazabilidad técnica](1.%20Documentaci%C3%B3n/14_Matriz_Trazabilidad_Tecnica_IS3.md)
+- [Especificación de requisitos (IS.2)](1.%20Documentaci%C3%B3n/15_Especificacion_Requisitos_Software_IS2.md)
+- [Informe de pruebas automatizadas (IS.5)](1.%20Documentaci%C3%B3n/16_Informe_Pruebas_Automatizadas_IS5.md)
+- [Declaración de uso de IA](1.%20Documentaci%C3%B3n/17_Declaracion_Uso_IA.md)
+- [Referencias APA](1.%20Documentaci%C3%B3n/18_Referencias_APA.md)

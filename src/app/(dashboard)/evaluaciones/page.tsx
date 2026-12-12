@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { loginRequiredUrl } from '@/lib/access';
 import { ChecklistItem } from '@/components/evaluations/checklist-item';
 import { EvaluationForm } from '@/components/evaluations/evaluation-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AuthService } from '@/services/auth.service';
-import { EvaluationData, getEvaluationUser } from '@/services/evaluation.service';
+import { getEvaluationContext } from '@/services/evaluation.service';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,23 +14,10 @@ export default async function EvaluacionesPage({ searchParams }: {
   searchParams: { norma?: string; evaluacion?: string };
 }) {
   const heading = <h1 className="text-2xl font-bold">Listas de verificación y evaluaciones</h1>;
-  const user = await getEvaluationUser();
-  if (!user) {
-    return (
-      <div className="space-y-3">
-        {heading}
-        <p><Link className="text-brand-700 underline dark:text-brand-300" href="/login">Inicia sesión</Link> para consultar o crear evaluaciones.</p>
-      </div>
-    );
-  }
+  const context = await getEvaluationContext(searchParams.evaluacion, searchParams.norma, true);
+  if (!context) redirect(loginRequiredUrl('/evaluaciones'));
 
-  const canEdit = AuthService.getPermissions(user.role).canEditEvaluations;
-  const evaluations = await EvaluationData.list(user, searchParams.norma);
-  const selected = searchParams.evaluacion ?? evaluations[0]?.id;
-  const [evaluation, options] = await Promise.all([
-    selected ? EvaluationData.get(user, selected) : undefined,
-    canEdit ? EvaluationData.getOptions() : undefined,
-  ]);
+  const { canEdit, evaluations, evaluation, options } = context;
   const responseByItem = new Map(evaluation?.responses.map((response) => [response.itemId, response]));
 
   return (
