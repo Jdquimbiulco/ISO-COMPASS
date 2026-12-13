@@ -5,270 +5,152 @@
 > **Asignatura:** Aseguramiento de la Calidad del Software  
 > **Docente:** Ing. Diego Gamboa Mgtr.  
 > **Unidad:** Normas para entidades muy pequeñas (VSE): ISO/IEC 29110  
-> **Proyecto Final Parcial 2**  
+> **Proyecto Final Parcial 2**
 
 ---
 
-## 🧭 1. Contexto y Propósito del Proyecto
+## 1. Descripción General
 
-**ISO-COMPASS** es un sistema web concebido como **biblioteca digital interactiva**, **herramienta de diagnóstico/autoevaluación** y **tablero de control de madurez** para la familia de normas **ISO/IEC 29110**, orientada a Entidades Muy Pequeñas (*Very Small Entities - VSEs*, organizaciones o equipos de desarrollo de software de hasta 25 personas).
+**ISO-COMPASS** es una aplicación web diseñada como **biblioteca digital interactiva**, **herramienta de autoevaluación** y **tablero de control de madurez** para la familia de normas **ISO/IEC 29110**, orientada a Entidades Muy Pequeñas (*Very Small Entities - VSEs*, equipos de hasta 25 personas).
 
-El sistema permite:
-1. **Consultar de forma didáctica** todas las partes de la serie ISO/IEC 29110 (Visión general, Vocabulario, Perfiles, Evaluación, Guías de ingeniería y ágiles).
-2. **Acceder a los documentos oficiales** respetando escrupulosamente los derechos de autor de ISO e IEC (distinguiendo entre documentos de acceso libre y del catálogo de pago).
-3. **Evaluar el cumplimiento** apartado por apartado mediante listas de verificación interactivas (`Cumple`, `Cumple parcialmente`, `No cumple`, `No aplica`) adjuntando evidencias trazables.
-4. **Calcular el porcentaje y estado de madurez** de forma automatizada mediante una fórmula estandarizada.
-5. **Identificar brechas (*gaps*)** y generar reportes en PDF, Excel (.xlsx) y CSV.
+### Despliegue y Cuentas de Acceso
+* **Aplicación en línea:** [https://iso-compass.vercel.app](https://iso-compass.vercel.app)
+* **Acceso público:** La **Biblioteca digital** (`/biblioteca` y `/normas/[code]`) es de consulta abierta. Los módulos de evaluación, tablero, reportes y administración requieren inicio de sesión en `/login`.
 
----
-
-## 🤖 2. INSTRUCCIONES ESTRICTAS PARA ASISTENTES DE IA (ANTI-ALUCINACIÓN)
-
-> [!IMPORTANT]  
-> **A todos los agentes y asistentes de Inteligencia Artificial (ChatGPT, Claude, Copilot, Cursor, etc.) que trabajen en este repositorio:**  
-> Sigan rigurosamente las siguientes directrices operativas. **No inventen ni alteren estas reglas de negocio bajo ninguna circunstancia**:
-
-1. **FÓRMULA MATEMÁTICA DE CUMPLIMIENTO (INVARIABLE):**
-   El cálculo del porcentaje de cumplimiento debe seguir estrictamente la fórmula de la sección 4.5 de la guía:
-   $$\text{Cumplimiento (\%)} = \left[ \frac{C + 0.5 \times P}{T - NA} \right] \times 100$$
-   * $C$: Número de ítems que **Cumplen**.
-   * $P$: Número de ítems que **Cumplen parcialmente** (ponderan exactamente al 50% = 0.5).
-   * $T$: Total de ítems evaluables de la norma.
-   * $NA$: Número de ítems que **No aplican** (se restan del denominador).
-   * *Caso Borde:* Si $(T - NA) \le 0$ o no hay ítems evaluados, el resultado debe ser `0.00%` (nunca `NaN` ni `Infinity`).
-   * *Código fuente oficial:* `src/core/compliance-calculator.ts` con pruebas unitarias en `tests/unit/compliance-calculator.test.ts` y `tests/compliance-calculator.test.mjs`.
-
-2. **RANGOS OFICIALES DE ESTADO DE APLICACIÓN (TABLA 4):**
-   El estado se asigna automáticamente según el porcentaje obtenido:
-   * **0% (sin ítems evaluados):** `NOT_STARTED` (*No iniciado*) — *"La organización aún no ha revisado la norma."*
-   * **1% a 39%:** `INITIAL` (*En inicio*) — *"Existen prácticas aisladas; se requiere un plan de implantación."*
-   * **40% a 79%:** `IN_PROGRESS` (*En progreso*) — *"La mayoría de las prácticas está en marcha; persisten brechas relevantes."*
-   * **80% a 99%:** `NEARLY_CONFORMANT` (*Casi conforme*) — *"Faltan ajustes menores antes de una evaluación formal."*
-   * **100%:** `CONFORMANT` (*Conforme*) — *"Todos los ítems aplicables se cumplen con evidencia; listo para evaluación o auditoría."*
-
-3. **DERECHOS DE AUTOR Y ENLACES (COPYRIGHT ISO):**
-   * **PROHIBIDO:** Subir, almacenar, piratear o redistribuir PDFs de normas de pago de ISO en este repositorio o en el servidor.
-   * **OBLIGATORIO:** Si una norma es de pago (ej. 29110-1-2, 29110-4-1, 29110-5-4), el botón debe dirigir a la ficha oficial de compra en el catálogo ISO (`https://www.iso.org/standard/...`).
-   * Solo si el documento es oficialmente público (según el catálogo oficial vigente), se permite el enlace directo al documento.
-
-4. **ARQUITECTURA POR CAPAS (RNF-05 y Sección 4.8):**
-   * Mantener siempre la separación en 3 capas:
-     * **Capa de Presentación:** Componentes visuales y páginas (`src/app/`, `src/components/`).
-     * **Capa de Negocio / Dominio:** Lógica de cálculo, evaluadores y reglas puras (`src/core/`, `src/services/`). No debe importar React ni Prisma.
-     * **Capa de Datos:** Acceso a base de datos y esquemas (`prisma/`, `src/lib/prisma.ts`).
-
-5. **EXTENSIBILIDAD DEL MODELO DE DATOS:**
-   * La base de datos no debe estar limitada a la ISO 29110. Debe permitir agregar familias como *ISO 9001* o *ISO/IEC 25010* desde la base de datos o administración sin alterar el código fuente.
-
----
-
-## 👥 3. Distribución Operativa del Equipo y Asignación de Roles
-
-Para garantizar la cobertura completa de los 7 módulos del software y el cumplimiento riguroso de las evidencias exigidas por el **Perfil Básico de ISO/IEC 29110**, el equipo se organiza bajo las siguientes matrices según la asignación oficial de roles:
-
-### 3.1 Matriz de Integrantes, Roles ISO 29110 y Entregables de Calidad
-
-| Integrante | Rol ISO 29110 | Tareas Concretas en el Sistema | Entregables y Evidencias Académicas |
+| Rol RBAC | Correo | Contraseña | Alcance |
 | :--- | :--- | :--- | :--- |
-| **Juan Quimbiulco** | **Gestor de Proyecto (GP)** & **Programador (PR)** (Backend / Supabase) | • Configurar proyecto en Supabase y variables `.env`.<br>• Ejecutar `npx prisma db push` y verificar conexiones.<br>• Implementar autenticación básica y roles RBAC (Admin, Evaluador, Consultor).<br>• Módulo M7 (Administración de usuarios y familias). | • **Enunciado del Trabajo** revisado y acordado.<br>• **Plan del Proyecto** (estimaciones, calendario, recursos, riesgos).<br>• **Actas de Reunión** periódicas (minutas).<br>• **Registro de Solicitudes de Cambio**.<br>• **Acta de Aceptación** formal del cliente. |
-| **Martín Cordero** | **Líder Técnico (LT)** (Frontend Biblioteca M1, M2, M3) | • M1: Implementar buscador por palabra clave en la biblioteca.<br>• M1: Construir el **mapa visual interactivo** de la familia de normas (diagrama interactivo).<br>• M2 & M3: Pulir la ficha técnica y verificar los botones oficiales de descarga/consulta y avisos de copyright. | • **Documento de Arquitectura de Software** (diagrama de las 3 capas).<br>• **Matriz de Trazabilidad Técnica** (requisitos vs código).<br>• **Manual Técnico de Instalación** y configuración (RNF-06). |
-| **Stiven Díaz** | **Programador (PR)** (Checklists y Tablero M4, M5) | • M4: Conectar eventos interactivos del checklist (marcar C, P, NC, NA y guardar en tiempo real).<br>• M4: Interfaz para adjuntar evidencias (archivo o enlace externo).<br>• M5: Incrustar gráficos interactivos con `recharts` (gráfico de dona y comparativa GP vs IS). | • Componentes UI modulares (Tailwind + Shadcn).<br>• **[Manual de usuario](1.%20Documentaci%C3%B3n/06_Manual_de_Usuario_ISO_COMPASS.pdf)** con capturas del sistema.<br>• Verificación de usabilidad (< 3 clics desde ficha RNF-01). |
-| **Alex Cuzco** | **Analista y Diseñador (AN / DIS)** (QA, Cálculo, Datos y Reportes M6) | • M6: Implementar descarga de reporte formal en **PDF** con membrete ESPE.<br>• M6: Exportación de matriz de brechas a Excel/CSV.<br>• Realizar la evaluación completa demostrativa de la VSE ejemplo (*AndesTech Solutions*).<br>• Ejecución y mantenimiento de pruebas automatizadas. | • **Especificación de Requisitos de Software (SRS)** validada.<br>• **Informe Formal de Pruebas Automatizadas** (resultados de tests unitarios y de integración).<br>• Diapositivas para la presentación y demostración en vivo (10 min). |
+| **Administrador (`ADMIN`)** | `admin@espe.edu.ec` | `Password123!` | Control total: usuarios, familias, normas, evaluaciones y reportes |
+| **Evaluador (`EVALUATOR`)** | `evaluador@espe.edu.ec` | `Password123!` | Creación y calificación de evaluaciones, evidencias y reportes |
+| **Consultor (`CONSULTANT`)** | `consultor@espe.edu.ec` | `Password123!` | Solo lectura de biblioteca, evaluaciones, tablero y descarga de reportes |
 
 ---
 
-### 3.2 Asignación para Revisión y Paráfrasis de las Normas (Control Anti-Plagio)
+## 2. Módulos del Sistema
 
-> [!CAUTION]  
-> **Criterio de Evaluación Crítico (Sección 10 de la Guía):**  
-> *"Toda información sobre las normas debe citar su fuente; el plagio o la copia textual de documentos protegidos anula el criterio correspondiente (20% de M1 y M2)."*  
-> Cada integrante debe abrir el archivo `prisma/seed-data/iso-29110-standards.json`, revisar exhaustivamente sus normas asignadas, verificar que la introducción sea **paráfrasis original**, confirmar el enlace oficial a ISO y validar los ítems de verificación.
-
-| Integrante | Rol | Normas Asignadas para Revisión y Paráfrasis | Enfoque de la Revisión |
-| :--- | :--- | :--- | :--- |
-| **Juan Quimbiulco** | GP / PR | **1. 29110-1-1:2024** (Visión general)<br>**2. 29110-3-1:2020** (Guía de evaluación)<br>**3. 29110-3-2:2018 + Amd 1:2025** (Certificación) | • Verificar conceptos de VSE (≤ 25 personas).<br>• Explicar proceso de evaluación ligera para consultores.<br>• **Clave:** Destacar la enmienda 2025 que elimina la recertificación obligatoria cada 3 años. |
-| **Martín Cordero** | LT | **4. 29110-1-2:2024** (Vocabulario)<br>**5. 29110-2-1:2015** (Marco y taxonomía)<br>**6. 29110-5-1-4:2018** (Perfil Avanzado) | • Validar glosario común (V&V, producto de trabajo, roles).<br>• Explicar la taxonomía para derivar perfiles desde ISO 12207.<br>• Detallar prácticas de sostenibilidad, innovación y mejora continua del Perfil Avanzado. |
-| **Stiven Díaz** | PR | **7. 29110-5-1-1:2012** (Perfil de Entrada)<br>**8. 29110-5-1-2:2011** (Perfil Básico - GP e IS)<br>**9. 29110-5-4:2025** (Desarrollo Ágil) | • Verificar prácticas de inicio para microempresas (1-5 personas).<br>• **El núcleo:** Validar las 67 tareas de GP (GP.1 a GP.4) e IS (IS.1 a IS.6). GP.O1 a GP.O7 identifican objetivos del proceso.<br>• Describir cómo se integran eventos ágiles (Sprints, Demos) con el Perfil Básico. |
-| **Alex Cuzco** | AN / DIS | **10. 29110-4-1:2018** (Especificaciones de perfiles)<br>**11. 29110-5-1-3:2017** (Perfil Intermedio)<br>**12. 29110-5-3:2018** (Servicios de TI)<br>**13. 29110-5-6-1/2** (Ingeniería de Sistemas) | • Verificar requisitos normativos ("qué hacer") de los perfiles.<br>• Detallar gestión multiproyecto y aseguramiento de calidad del Perfil Intermedio.<br>• Revisar gestión de SLAs para soporte y servicios de TI.<br>• Validar interfaces ciberfísicas hardware/software para IoT/sistemas embebidos. |
-
-Fuentes de las fichas revisadas
-
-- ISO/IEC. (2011). *Guía del Perfil Básico* (ISO/IEC TR 29110-5-1-2:2011). https://www.iso.org/standard/51153.html
-- ISO/IEC. (2012). *Guía del Perfil de Entrada* (ISO/IEC TR 29110-5-1-1:2012). https://www.iso.org/standard/60389.html
-- ISO/IEC. (2025a). *Guía de ingeniería de software del Perfil de Entrada* (ISO/IEC 29110-5-1-1:2025). https://www.iso.org/standard/85420.html
-- ISO/IEC. (2025b). *Guía de ingeniería de software del Perfil Básico* (ISO/IEC 29110-5-1-2:2025). https://www.iso.org/standard/82669.html
-- ISO/IEC. (2025c). *Guía de desarrollo ágil de software* (ISO/IEC 29110-5-4:2025). https://www.iso.org/standard/82668.html
-
-Las ediciones 2012 y 2011 se registran por la consigna de la ESPE. El catálogo ISO identifica sus reemplazos de 2025. En el Perfil Básico, las tablas 6 a 9 y 15 a 20 del informe de 2011 sirven de referencia para los ítems y sus evidencias.
+| Módulo | Ruta | Funcionalidades principales |
+| :--- | :--- | :--- |
+| **M1. Biblioteca digital** | `/biblioteca` | Índice por capítulos según audiencia, buscador por palabra clave/código y mapa visual interactivo de la familia ISO/IEC 29110 (14 partes de la Tabla 6). |
+| **M2. Ficha técnica** | `/normas/[code]` | Propósito, edición vigente, audiencia objetivo, perfiles relacionados, introducción en paráfrasis propia con fuentes APA y apartados del checklist. |
+| **M3. Acceso oficial** | `/normas/[code]` | Enlaces verificados a *ISO Publicly Available Standards* o al catálogo oficial de ISO, indicando tipo de acceso (`Acceso libre`, `Catálogo ISO`, `Institucional`) sin redistribuir PDFs con copyright. |
+| **M4. Listas de verificación** | `/evaluaciones` | Evaluación por apartado e ítem (`Cumple`, `Cumple parcialmente`, `No cumple`, `No aplica`), observaciones, responsable, fecha y adjunto de evidencias (archivo o enlace). Incluye las **67 tareas GP e IS** del Perfil Básico (`29110-5-1-2`). |
+| **M5. Tablero de estado** | `/tablero` | Porcentaje de cumplimiento por norma, proceso (`GP` vs `IS`) y organización; estado automático (Tabla 4); gráficos interactivos con Recharts; historial y matriz de brechas (*gaps*). |
+| **M6. Reportes** | `/reportes` | Exportación en **PDF** (con membrete institucional ESPE), **Excel (`.xlsx`)** y **CSV**, con resumen ejecutivo, matriz de brechas priorizada y detalle por ítem. |
+| **M7. Administración** | `/admin` | Gestión de usuarios con contraseñas cifradas (`bcryptjs`) y roles RBAC; registro extensible de nuevas familias de normas (ej. ISO 9001, ISO/IEC 25010), apartados e ítems sin modificar código fuente. |
 
 ---
 
-## 🏗️ 4. Arquitectura y Estructura del Proyecto
+## 3. Reglas de Negocio y Cálculo de Cumplimiento
 
-El sistema está construido con una **Arquitectura en 3 Capas Limpias**:
+### Fórmula Oficial de Cumplimiento
+Implementada en [`src/core/compliance-calculator.ts`](src/core/compliance-calculator.ts):
 
-```
+$$\text{Cumplimiento (\%)} = \left[ \frac{C + 0.5 \times P}{T - NA} \right] \times 100$$
+
+* $C$: Ítems marcados como **Cumple** (valor `1.0`).
+* $P$: Ítems marcados como **Cumple parcialmente** (valor `0.5`).
+* $T$: Total de ítems evaluables de la norma.
+* $NA$: Ítems marcados como **No aplica** (se excluyen del denominador).
+* Si $(T - NA) \le 0$ o no existen ítems evaluados, el resultado es `0%`. Además, para alcanzar el estado **Conforme (100%)**, los ítems cumplidos deben contar con evidencia adjunta.
+
+### Estados de Aplicación (Tabla 4)
+* `0%` (sin ítems evaluados): **No iniciado**
+* `1%` a `39.99%`: **En inicio**
+* `40%` a `79.99%`: **En progreso**
+* `80%` a `99.99%`: **Casi conforme**
+* `100%` (con evidencia): **Conforme**
+
+---
+
+## 4. Arquitectura y Estructura del Proyecto
+
+El sistema sigue una **arquitectura en 3 capas limpias** (Presentación, Dominio/Negocio y Datos) con **Next.js 14 (App Router)**, **TypeScript**, **Prisma ORM** y **PostgreSQL (Supabase)**:
+
+```text
 ISO-COMPASS/
 ├── prisma/
-│   ├── schema.prisma                  # Modelos de datos: Family, Standard, Section, Item, Org, Evaluation, Evidence, User
-│   ├── seed.ts                        # Script de inicialización de datos
+│   ├── schema.prisma                  # Modelos: User, Family, Standard, Section, ChecklistItem, Organization, Evaluation, EvaluationResponse, Evidence
+│   ├── seed.ts                        # Inicialización de normas, cuentas RBAC y caso piloto AndesTech
 │   └── seed-data/
-│       └── iso-29110-standards.json   # 14 partes de la norma + Perfil Básico GP/IS (67 tareas)
+│       └── iso-29110-standards.json   # Catálogo de 14 partes + 67 tareas GP/IS del Perfil Básico
 ├── src/
-│   ├── app/                           # [CAPA PRESENTACIÓN - Next.js App Router]
-│   │   ├── (dashboard)/
-│   │   │   ├── biblioteca/            # M1: Índice por capítulos, buscador y mapa de la familia
-│   │   │   ├── normas/[code]/         # M2 & M3: Ficha técnica y botón oficial
-│   │   │   ├── evaluaciones/          # M4: Listas de verificación
-│   │   │   ├── tablero/               # M5: Tablero de estado, métricas y brechas
-│   │   │   ├── reportes/              # M6: Exportación PDF / Excel / CSV
-│   │   │   └── admin/                 # M7: Administración y roles
-│   │   ├── globals.css                # Estilos base Tailwind CSS
-│   │   ├── layout.tsx                 # Layout principal
-│   │   ├── api/                       # auth, admin, evaluaciones, reportes/[id]?formato=pdf|xlsx|csv
-│   │   └── page.tsx                   # Página de bienvenida (menú de usuario si hay sesión)
-│   ├── components/                    # [CAPA PRESENTACIÓN - Componentes UI]
-│   │   ├── ui/                        # Componentes atómicos (Button, Card, Badge)
-│   │   ├── biblioteca/family-map.tsx  # Mapa por capítulos y ruta de perfiles
-│   │   └── layout/                    # Sidebar, Header y menú de usuario
-│   ├── core/                          # [CAPA LÓGICA DE NEGOCIO - Dominio Puro]
-│   │   ├── types.ts                   # Interfaces y tipos del dominio
-│   │   ├── compliance-calculator.ts   # Implementación exacta de la fórmula matemática
-│   │   ├── status-evaluator.ts        # Asignación de estados según Tabla 4
-│   │   ├── gap-analyzer.ts            # Detección y priorización de brechas (NC / P)
-│   │   └── rbac.ts                    # Roles, permisos y bcrypt
-│   ├── services/                      # [Servicios de Orquestación]
-│   │   ├── standards.service.ts
-│   │   ├── evaluation.service.ts
-│   │   ├── reports.service.ts         # PDF (jspdf), Excel (xlsx) y CSV
-│   │   ├── auth.service.ts
-│   │   └── admin.service.ts
-│   ├── data/standard-chapters.ts      # Capítulos de la familia y ruta de perfiles
-│   └── lib/                           # [CAPA DATOS Y UTILIDADES]
-│       ├── prisma.ts                  # Instancia singleton de Prisma Client
-│       ├── evaluations-data.ts        # Consultas y escritura de evaluaciones
-│       └── utils.ts                   # Utilidades de formato
-├── tests/                             # [PRUEBAS AUTOMATIZADAS: 77 casos]
-│   ├── unit/                          # Fórmula, estados, brechas, RBAC, catálogo, capítulos, reportes
-│   ├── integration/                   # Piloto AndesTech: evaluación → tablero → reportes
-│   ├── helpers/andestech-fixture.ts   # Datos de los dos ciclos de AndesTech
-│   └── compliance-calculator.test.mjs # Pruebas originales del motor de cálculo
-├── docker-compose.yml                 # Contenedor opcional PostgreSQL
-├── package.json
-└── README.md
+│   ├── app/                           # [Presentación] Páginas, layouts y Route Handlers (/api/*)
+│   ├── components/                    # [Presentación] UI atómica, mapa de familia, checklists, gráficos y admin
+│   ├── core/                          # [Dominio Puro] Cálculo, estados, análisis de brechas y RBAC
+│   ├── services/                      # [Orquestación] Servicios de normas, auth, evaluaciones, reportes y admin
+│   ├── data/                          # Capítulos de la biblioteca y catálogo estructurado
+│   ├── lib/                           # Cliente Prisma singleton, consultas de evaluación y helpers de acceso
+│   └── middleware.ts                  # Protección de rutas y control de acceso por sesión
+├── tests/
+│   ├── unit/                          # Pruebas unitarias (fórmula, estados, brechas, RBAC, catálogo, reportes)
+│   ├── integration/                   # Flujo completo AndesTech: evaluación → tablero → reportes
+│   └── compliance-calculator.test.mjs # Pruebas base del motor de cálculo y seguridad
+├── 1. Documentación/                  # Entregables académicos GP/IS, manuales, informes y presentación
+└── .github/workflows/ci.yml           # Pipeline de CI (Prisma + 77 pruebas + Build)
 ```
 
 ---
 
-## 🚀 5. Guía de Instalación y Ejecución para el Equipo
+## 5. Equipo de Trabajo y Roles ISO/IEC 29110
 
-Esta guía es universal para cualquier sistema operativo (**Windows, macOS o Linux**).
-
-### Prerrequisitos
-* **Node.js:** Versión 18 o superior (v20+ recomendada).
-
-### Pasos para levantar el proyecto localmente:
-
-1. **Clonar el repositorio:**
-   ```bash
-   git clone <url-del-repositorio>
-   cd ISO-COMPASS
-   ```
-
-2. **Instalar dependencias:**
-   ```bash
-   npm install
-   ```
-
-3. **Configurar el archivo `.env`:**
-   Crea un archivo llamado `.env` en la raíz del proyecto a partir de `.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-   Y completa las variables de conexión a la base de datos y llaves de autenticación según corresponda a tu entorno.
-
-4. **Generar el cliente de Prisma:**
-   ```bash
-   npx prisma generate
-   ```
-
-5. **(Solo el responsable inicial de BD) Sincronizar y cargar normas en Supabase:**
-   *(Si la base de datos ya fue poblada por el Integrante 1, los demás integrantes pueden saltar este paso).*
-   ```bash
-   npx prisma db push
-   npm run db:seed
-   ```
-
-   El responsable de la base compartida puede sincronizar solo las tres normas revisadas con este comando.
-
-   ~~~bash
-   npm run db:seed -- --standards=29110-5-1-1,29110-5-1-2,29110-5-4
-   ~~~
-
-   Las evaluaciones previas con respuestas del checklist resumido conservan ese formato. El catálogo 2.0 incluye 14 partes y el Perfil Básico cuenta con 67 tareas.
-
-   Para probar el flujo local con las tres cuentas y dos evaluaciones ficticias de AndesTech, añade `DEMO_SEED=true` a `.env` antes de ejecutar el seed. El formulario de acceso de desarrollo muestra las cuentas de ejemplo.
-
-   En el entorno de entrega, configura `AUTH_SECRET`, `DATABASE_URL` y `DIRECT_URL` para ese entorno. Si necesitas provisionar usuarios iniciales, define por separado `SEED_ADMIN_PASSWORD`, `SEED_EVALUATOR_PASSWORD` y `SEED_CONSULTANT_PASSWORD` durante el seed. La aplicación requiere inicio de sesión y verifica el rol vigente en la base.
-
-6. **Ejecutar las pruebas automatizadas (77 casos, no necesitan base de datos):**
-   ```bash
-   npm test
-   ```
-
-7. **Iniciar el servidor de desarrollo:**
-   ```bash
-   npm run dev
-   ```
-   Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
+| Integrante | Rol ISO/IEC 29110 | Responsabilidades Principales |
+| :--- | :--- | :--- |
+| **Juan Quimbiulco** | Gestor de Proyecto (GP) / Programador (PR) | Configuración Supabase/Prisma, autenticación cifrada y RBAC, módulo M7 (Administración), paráfrasis partes 1-1, 3-1 y 3-2, artefactos GP. |
+| **Martín Cordero** | Líder Técnico (LT) | Arquitectura en 3 capas, biblioteca, buscador, mapa interactivo (M1), fichas técnicas y derechos de autor (M2/M3), manual técnico y trazabilidad. |
+| **Stiven Díaz** | Programador (PR) | Listas de verificación interactivas y evidencias (M4), gráficos de cumplimiento en tablero (M5), validación de las 67 tareas GP/IS, manual de usuario. |
+| **Alex Cuzco** | Analista y Diseñador (AN / DIS) / QA | Reportes PDF/Excel/CSV (M6), evaluación piloto *AndesTech Solutions*, pruebas automatizadas, SRS e informe de pruebas. |
 
 ---
 
-## 🔄 6. Integración Continua (CI/CD) y Despliegue en la Nube
+## 6. Instalación y Ejecución Local
 
-Para garantizar que el equipo trabaje de forma ordenada y que el docente disponga de una URL pública funcional (**Entregable 2 de la guía**):
+### Prerrequisitos
+* **Node.js** v20 o superior.
+* Base de datos PostgreSQL (Supabase o local vía `docker-compose.yml`).
 
-### Flujo de Trabajo Recomendado:
-1. Cada integrante trabaja en su propia rama local (ej. `feature/m1-biblioteca`, `feature/m4-evaluaciones`).
-2. Prueba sus cambios localmente con `npm test` y `npm run dev`.
-3. Sube sus cambios a GitHub mediante un Pull Request hacia la rama `main`.
+### Pasos
+```bash
+# 1. Instalar dependencias
+npm install
 
-### Pipeline de Integración Continua (CI con GitHub Actions):
-* El archivo `.github/workflows/ci.yml` se ejecuta automáticamente en cada `push` o `Pull Request` hacia la rama `main`.
-* **Acciones del pipeline:**
-  1. Instala dependencias en un entorno limpio.
-  2. Genera el cliente de Prisma.
-  3. **Ejecuta los tests unitarios automatizados (`npm test`):** Si alguien rompe la fórmula matemática o las reglas de cálculo de la ISO 29110, el pipeline falla y bloquea el merge.
-  4. **Verifica la compilación (`npm run build`):** Asegura que no existan errores de TypeScript ni de sintaxis en Next.js.
+# 2. Configurar variables de entorno
+cp .env.example .env
+# Completar DATABASE_URL, DIRECT_URL y AUTH_SECRET en .env
 
+# 3. Generar el cliente de Prisma
+npx prisma generate
 
-## 📊 7. Rúbrica de Evaluación y Metas de Calificación (100%)
+# 4. Sincronizar esquema y cargar datos iniciales (opcional si la BD ya está poblada)
+npx prisma db push
+npm run db:seed
 
-| Módulo / Criterio | Peso | Meta para 100% (Excelente) |
-| :--- | :---: | :--- |
-| **M1 & M2. Biblioteca y Fichas** | **20%** | Las 14 partes de la Tabla 6 cargadas, con redacción propia (paráfrasis), propósito, audiencia y mapa interactivo. |
-| **M3. Acceso a Documentos** | **10%** | Botón funcional en cada norma con enlaces oficiales verificados y respeto a derechos de autor. |
-| **M4. Listas de Verificación** | **20%** | Todos los apartados con selección de 4 estados (C, P, NC, NA), soporte para evidencias y observaciones. |
-| **M5. Tablero de Estado** | **15%** | Cálculo exacto según la fórmula, estados automáticos (Tabla 4) y gráficos claros. |
-| **M6 & M7. Reportes y Admin** | **10%** | Exportación a PDF/Excel/CSV y administración de normas/usuarios con roles RBAC. |
-| **Calidad Técnica** | **10%** | Arquitectura en 3 capas, pruebas unitarias automatizadas passing, repositorio Git ordenado y README claro. |
-| **Evidencias ISO/IEC 29110** | **10%** | Productos de trabajo de GP e IS completos y coherentes generados durante el proyecto. |
-| **Presentación y Demo** | **5%** | Demostración fluida en vivo de 10 minutos. |
+# 5. Iniciar servidor de desarrollo
+npm run dev
+```
+Abrir [http://localhost:3000](http://localhost:3000).
 
-## Documentos para la entrega 2.0
+---
 
-El borrador de aceptación de la versión 2.0 acompaña las evidencias verificadas en el entorno local. El cierre se registra con la conformidad del docente.
+## 7. Pruebas Automatizadas e Integración Continua
 
-- [Manual de usuario](1.%20Documentaci%C3%B3n/06_Manual_de_Usuario_ISO_COMPASS.pdf)
-- [Manual técnico de instalación y mantenimiento](1.%20Documentaci%C3%B3n/07_Manual_Tecnico_ISO_COMPASS.pdf)
-- [Informe técnico y trazabilidad](1.%20Documentaci%C3%B3n/08_Informe_Tecnico_ISO_COMPASS.pdf)
-- [Informe de pruebas](1.%20Documentaci%C3%B3n/09_Informe_Pruebas_ISO_COMPASS.pdf)
-- [Evaluación demostrativa de AndesTech](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.pdf) · [Matriz CSV](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.csv)
-- [Presentación para la defensa](1.%20Documentaci%C3%B3n/11_Defensa_ISO_COMPASS.pptx)
-- [Paquete de evidencias GP e IS](1.%20Documentaci%C3%B3n/12_Evidencias_GP_IS_v2.zip)
-- [Documento de arquitectura (IS.3)](1.%20Documentaci%C3%B3n/13_Documento_Arquitectura_Software_IS3.md)
-- [Matriz de trazabilidad técnica](1.%20Documentaci%C3%B3n/14_Matriz_Trazabilidad_Tecnica_IS3.md)
-- [Especificación de requisitos (IS.2)](1.%20Documentaci%C3%B3n/15_Especificacion_Requisitos_Software_IS2.md)
-- [Informe de pruebas automatizadas (IS.5)](1.%20Documentaci%C3%B3n/16_Informe_Pruebas_Automatizadas_IS5.md)
-- [Declaración de uso de IA](1.%20Documentaci%C3%B3n/17_Declaracion_Uso_IA.md)
-- [Referencias APA](1.%20Documentaci%C3%B3n/18_Referencias_APA.md)
+El proyecto cuenta con **77 pruebas automatizadas** (unitarias y de integración) ejecutadas mediante `node:test` + `tsx`, sin dependencia de red:
+
+```bash
+npm test
+```
+
+* **Verificación de tipos y build de producción:**
+  ```bash
+  npx tsc --noEmit && npm run build
+  ```
+* **CI en GitHub Actions:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta `prisma generate`, `npm test` y `npm run build` automáticamente en cada `push` o `Pull Request` hacia `main`.
+
+---
+
+## 8. Documentación y Entregables
+
+Todos los artefactos del Perfil Básico (`GP` e `IS`) y documentación técnica se encuentran en [`1. Documentación/`](1.%20Documentaci%C3%B3n/):
+
+* **Gestión del Proyecto (GP):** [Enunciado del trabajo](1.%20Documentaci%C3%B3n/01_Enunciado_%20del_Trabajo_GP1.md) · [Plan del proyecto](1.%20Documentaci%C3%B3n/02_Plan_del_Proyecto_GP2.md) · [Actas de reunión](1.%20Documentaci%C3%B3n/03_Actas_de_Reunion_y_Avance_GP2.md) · [Solicitudes de cambio](1.%20Documentaci%C3%B3n/04_Registro_Solicitudes_de_Cambio_GP3.md) · [Acta de aceptación](1.%20Documentaci%C3%B3n/05_Acta_de_Aceptacion_del_Cliente_GP4.md)
+* **Ingeniería y Calidad (IS / QA):** [Especificación de requisitos (SRS)](1.%20Documentaci%C3%B3n/15_Especificacion_Requisitos_Software_IS2.md) · [Arquitectura de software](1.%20Documentaci%C3%B3n/13_Documento_Arquitectura_Software_IS3.md) · [Matriz de trazabilidad](1.%20Documentaci%C3%B3n/14_Matriz_Trazabilidad_Tecnica_IS3.md) · [Informe de pruebas (PDF)](1.%20Documentaci%C3%B3n/09_Informe_Pruebas_ISO_COMPASS.pdf)
+* **Manuales, Caso Piloto y Defensa:** [Manual de usuario (PDF)](1.%20Documentaci%C3%B3n/06_Manual_de_Usuario_ISO_COMPASS.pdf) · [Manual técnico (PDF)](1.%20Documentaci%C3%B3n/07_Manual_Tecnico_ISO_COMPASS.pdf) · [Informe técnico (PDF)](1.%20Documentaci%C3%B3n/08_Informe_Tecnico_ISO_COMPASS.pdf) · [Evaluación piloto AndesTech (PDF)](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.pdf) ([CSV](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.csv)) · [Presentación (PPTX)](1.%20Documentaci%C3%B3n/11_Defensa_ISO_COMPASS.pptx) · [Paquete de evidencias (ZIP)](1.%20Documentaci%C3%B3n/12_Evidencias_GP_IS_v2.zip)
+* **Integridad Académica:** [Declaración de uso de IA](1.%20Documentaci%C3%B3n/17_Declaracion_Uso_IA.md) · [Referencias APA](1.%20Documentaci%C3%B3n/18_Referencias_APA.md)
