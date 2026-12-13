@@ -72,7 +72,6 @@ export class AuthService {
   }
 
   static async authenticateUser(email: string, password: string): Promise<SessionUser | null> {
-    if (process.env.NODE_ENV === 'production' && password === DEVELOPMENT_PASSWORD) return null;
     const client = getPrismaClient();
     if (!client) throw new Error('La base de datos no está configurada.');
     const account = await client.user.findUnique({ where: { email: email.trim().toLowerCase() } });

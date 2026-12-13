@@ -1,16 +1,21 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CheckSquare, ExternalLink } from 'lucide-react';
+import { ArrowLeft, CheckSquare, ExternalLink, Lock } from 'lucide-react';
+import { AuthService } from '@/services/auth.service';
 import { StandardsService, accessLabels } from '@/services/standards.service';
 
 export const dynamic = 'force-dynamic';
 
 export default async function NormaPage({ params }: { params: { code: string } }) {
-  const norma = await StandardsService.getStandardByCode(params.code);
+  const [norma, user] = await Promise.all([
+    StandardsService.getStandardByCode(params.code),
+    AuthService.getAuthenticatedSession(),
+  ]);
   if (!norma) notFound();
 
   const links = norma.sources.filter((source) => /^https?:\/\//i.test(source.url));
   const evaluationUrl = '/evaluaciones?norma=' + encodeURIComponent(norma.code) + '#checklist';
+  const evaluateHref = user ? evaluationUrl : '/login?next=' + encodeURIComponent(evaluationUrl);
 
   return (
     <article className="mx-auto max-w-5xl space-y-7">
@@ -32,8 +37,9 @@ export default async function NormaPage({ params }: { params: { code: string } }
             </a>
           )}
           <span className="text-sm">{accessLabels[norma.accessType]}</span>
-          <Link href={evaluationUrl} className="inline-flex items-center gap-2 rounded-md bg-brand-700 px-3 py-2 text-sm font-semibold text-white">
-            <CheckSquare className="h-4 w-4" aria-hidden="true" /> Evaluar esta norma
+          <Link href={evaluateHref} className="inline-flex items-center gap-2 rounded-md bg-brand-700 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-800">
+            {user ? <CheckSquare className="h-4 w-4" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
+            Evaluar esta norma
           </Link>
         </div>
         <p className="text-sm text-gray-700 dark:text-gray-300">Consulta y obtén el documento en su fuente autorizada. ISO-COMPASS presenta una síntesis para uso académico.</p>
