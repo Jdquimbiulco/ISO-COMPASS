@@ -61,9 +61,21 @@ $$\text{Cumplimiento (\%)} = \left[ \frac{C + 0.5 \times P}{T - NA} \right] \tim
 
 ---
 
-## 4. Arquitectura y Estructura del Proyecto
+## 4. Stack Tecnológico y Arquitectura
 
-El sistema sigue una **arquitectura en 3 capas limpias** (Presentación, Dominio/Negocio y Datos) con **Next.js 14 (App Router)**, **TypeScript**, **Prisma ORM** y **PostgreSQL (Supabase)**:
+### Stack Tecnológico
+
+| Capa / Área | Tecnologías Utilizadas |
+| :--- | :--- |
+| **Framework & Frontend** | Next.js 14 (App Router), React 18, TypeScript 5, Tailwind CSS 3, Lucide Icons |
+| **Visualización & Reportes** | Recharts (gráficos del tablero), `jspdf` + `jspdf-autotable` (PDF), SheetJS `xlsx` (Excel/CSV) |
+| **Validación & Seguridad** | Zod (validación de esquemas), `bcryptjs` (cifrado de contraseñas), HMAC-SHA256 (cookies de sesión `HttpOnly`) |
+| **Backend & Base de Datos** | Next.js Route Handlers (`/api/*`), Prisma ORM 5 (`relationJoins`), PostgreSQL en **Supabase** |
+| **Calidad, Pruebas & CI/CD** | `node:test` + `tsx` (77 pruebas automatizadas), GitHub Actions (CI), Vercel (despliegue) |
+
+### Arquitectura en 3 Capas Limpias
+
+El sistema separa **Presentación**, **Dominio/Negocio** y **Datos**:
 
 ```text
 ISO-COMPASS/
