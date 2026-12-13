@@ -4,12 +4,13 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 
-export function AdminForm({ entity, id, parent, children, removable = true }: {
+export function AdminForm({ entity, id, parent, children, removable = true, onSuccess }: {
   entity: string;
   id?: string;
   parent?: { key: string; value: string };
   children: ReactNode;
   removable?: boolean;
+  onSuccess?: (action: 'save' | 'delete') => void;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -33,6 +34,7 @@ export function AdminForm({ entity, id, parent, children, removable = true }: {
         if (!id) form?.reset();
         setConfirmDelete(false);
         router.refresh();
+        onSuccess?.(action);
       }
     } catch {
       setMessage('No se pudo conectar con el servidor.');

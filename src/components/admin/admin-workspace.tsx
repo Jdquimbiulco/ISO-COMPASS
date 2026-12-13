@@ -122,33 +122,55 @@ function Select({
   );
 }
 
-function UserFormFields({ user, actorId }: { user?: AdminUser; actorId: string }) {
+function UserFormFields({
+  user,
+  actorId,
+  onSuccess,
+}: {
+  user?: AdminUser;
+  actorId: string;
+  onSuccess?: (action: 'save' | 'delete') => void;
+}) {
+  const isOwnAccount = user?.id === actorId;
+  const hasEvaluations = (user?._count.evaluations ?? 0) > 0;
+  const canDelete = Boolean(user) && !isOwnAccount && !hasEvaluations;
+
   return (
-    <AdminForm
-      entity="user"
-      id={user?.id}
-      removable={user?.id !== actorId && !user?._count.evaluations}
-    >
-      <Field name="name" label="Nombre completo" value={user?.name} placeholder="Ej. Ing. María López" />
-      <Field name="email" label="Correo institucional" type="email" value={user?.email} placeholder="usuario@espe.edu.ec" />
-      <Select
-        name="role"
-        label="Rol de acceso (RBAC)"
-        value={user?.role ?? 'EVALUATOR'}
-        options={{
-          ADMIN: 'Administrador (Control total)',
-          EVALUATOR: 'Evaluador (Califica checklists)',
-          CONSULTANT: 'Consultor (Solo lectura)',
-        }}
-      />
-      <Field
-        name="password"
-        label={user ? 'Nueva contraseña (opcional, mín. 10 caracteres)' : 'Contraseña (mínimo 10 caracteres)'}
-        type="password"
-        optional={Boolean(user)}
-        placeholder="Mínimo 10 caracteres"
-      />
-    </AdminForm>
+    <div className="space-y-2">
+      <AdminForm
+        entity="user"
+        id={user?.id}
+        removable={canDelete}
+        onSuccess={onSuccess}
+      >
+        <Field name="name" label="Nombre completo" value={user?.name} placeholder="Ej. Ing. María López" />
+        <Field name="email" label="Correo institucional" type="email" value={user?.email} placeholder="usuario@espe.edu.ec" />
+        <Select
+          name="role"
+          label="Rol de acceso (RBAC)"
+          value={user?.role ?? 'EVALUATOR'}
+          options={{
+            ADMIN: 'Administrador (Control total)',
+            EVALUATOR: 'Evaluador (Califica checklists)',
+            CONSULTANT: 'Consultor (Solo lectura)',
+          }}
+        />
+        <Field
+          name="password"
+          label={user ? 'Nueva contraseña (opcional, mín. 10 caracteres)' : 'Contraseña (mínimo 10 caracteres)'}
+          type="password"
+          optional={Boolean(user)}
+          placeholder="Mínimo 10 caracteres"
+        />
+      </AdminForm>
+      {user && !canDelete && (
+        <p className="text-xs text-gray-500">
+          {isOwnAccount
+            ? 'No puedes eliminar tu propia cuenta administradora activa.'
+            : `Este usuario tiene ${user._count.evaluations} evaluación(es) vinculada(s) y no se puede eliminar para conservar el historial.`}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -237,6 +259,14 @@ export function AdminWorkspace({
       ),
     [families]
   );
+
+  const roleCounts = useMemo(() => {
+    const counts = { ALL: users.length, ADMIN: 0, EVALUATOR: 0, CONSULTANT: 0 };
+    for (const account of users) {
+      counts[account.role] += 1;
+    }
+    return counts;
+  }, [users]);
 
   const filteredUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
@@ -384,7 +414,7 @@ export function AdminWorkspace({
                         : 'border-gray-200 bg-white text-gray-600 hover:border-brand-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
                     }`}
                   >
-                    {roleKey === 'ALL' ? 'Todos' : ROLE_META[roleKey].label.split(' ')[0]}
+                    {roleKey === 'ALL' ? 'Todos' : ROLE_META[roleKey].label.split(' ')[0]} ({roleCounts[roleKey]})
                   </button>
                 ))}
               </div>
@@ -405,7 +435,13 @@ export function AdminWorkspace({
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <UserFormFields actorId={actorId} />
+                <UserFormFields
+                  actorId={actorId}
+                  onSuccess={() => {
+                    setShowNewUser(false);
+                    setRoleFilter('ALL');
+                  }}
+                />
               </CardContent>
             </Card>
           )}
@@ -460,7 +496,11 @@ export function AdminWorkspace({
 
                         {isExpanded && (
                           <div className="mt-4 rounded-lg bg-gray-50 p-3 dark:bg-gray-900/60">
-                            <UserFormFields user={account} actorId={actorId} />
+                            <UserFormFields
+                              user={account}
+                              actorId={actorId}
+                              onSuccess={() => setEditingUserId(null)}
+                            />
                           </div>
                         )}
                       </li>
@@ -520,7 +560,7 @@ export function AdminWorkspace({
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <AdminForm entity="family">
+                <AdminForm entity="family" onSuccess={() => setShowNewFamily(false)}>
                   <Field name="code" label="Código" placeholder="Ej. ISO-25010" />
                   <Field name="name" label="Nombre oficial" placeholder="Ej. Familia ISO/IEC 25010" />
                   <Field name="description" label="Descripción" multiline />
