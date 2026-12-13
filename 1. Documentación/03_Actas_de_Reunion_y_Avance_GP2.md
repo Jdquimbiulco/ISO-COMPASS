@@ -47,3 +47,7 @@
 ## Anexo de verificación de la versión 2.0 · 8 de diciembre de 2026
 
 La integración de la versión 2.0 se verificó con PostgreSQL local, la compilación de producción y Chromium. El informe de pruebas identifica los casos ejecutados y sus límites. El archivo PDF del piloto que se incluye con esta revisión documenta 67 respuestas y un cumplimiento de 82,79 % para el seguimiento ficticio de AndesTech. La aceptación de esta revisión queda abierta en el acta GP-ACP-005.
+
+## Seguimiento documental del 13 de diciembre de 2026
+
+En la revisión 65c4bd7 de main se comprobó la biblioteca pública y se verificó el ingreso de la cuenta de prueba del Evaluador a Evaluaciones y Reportes en Vercel. Las 77 pruebas automatizadas pasaron. Se regeneró el seguimiento ficticio de AndesTech en PDF, Excel y CSV con el exportador del sistema. La conformidad del docente se registra en el acta GP-ACP-005.

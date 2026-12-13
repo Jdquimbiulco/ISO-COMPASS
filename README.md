@@ -13,15 +13,12 @@
 
 **ISO-COMPASS** es una aplicación web diseñada como **biblioteca digital interactiva**, **herramienta de autoevaluación** y **tablero de control de madurez** para la familia de normas **ISO/IEC 29110**, orientada a Entidades Muy Pequeñas (*Very Small Entities - VSEs*, equipos de hasta 25 personas).
 
-### Despliegue y Cuentas de Acceso
-* **Aplicación en línea:** [https://iso-compass.vercel.app](https://iso-compass.vercel.app)
-* **Acceso público:** La **Biblioteca digital** (`/biblioteca` y `/normas/[code]`) es de consulta abierta. Los módulos de evaluación, tablero, reportes y administración requieren inicio de sesión en `/login`.
+### Despliegue y cuenta de prueba
 
-| Rol RBAC | Correo | Contraseña | Alcance |
-| :--- | :--- | :--- | :--- |
-| **Administrador (`ADMIN`)** | `admin@espe.edu.ec` | `Password123!` | Control total: usuarios, familias, normas, evaluaciones y reportes |
-| **Evaluador (`EVALUATOR`)** | `evaluador@espe.edu.ec` | `Password123!` | Creación y calificación de evaluaciones, evidencias y reportes |
-| **Consultor (`CONSULTANT`)** | `consultor@espe.edu.ec` | `Password123!` | Solo lectura de biblioteca, evaluaciones, tablero y descarga de reportes |
+- [Abrir ISO-COMPASS en Vercel](https://iso-compass.vercel.app).
+- La biblioteca y las fichas son públicas. Evaluaciones, Tablero, Reportes y Administración requieren sesión y permisos.
+- **Cuenta de prueba para el docente:** `evaluador@espe.edu.ec`, rol Evaluador. La contraseña se comparte por el canal académico de entrega.
+- El 13 de diciembre de 2026 se comprobó el acceso desde la cuenta evaluadora a Evaluaciones y Reportes.
 
 ---
 
@@ -158,11 +155,18 @@ npm test
 
 ---
 
-## 8. Documentación y Entregables
+## 8. Documentación y entregables
 
-Todos los artefactos del Perfil Básico (`GP` e `IS`) y documentación técnica se encuentran en [`1. Documentación/`](1.%20Documentaci%C3%B3n/):
+Revisión del 13 de diciembre de 2026 basada en [main, commit 65c4bd7](https://github.com/Jdquimbiulco/ISO-COMPASS/commit/65c4bd7).
 
-* **Gestión del Proyecto (GP):** [Enunciado del trabajo](1.%20Documentaci%C3%B3n/01_Enunciado_%20del_Trabajo_GP1.md) · [Plan del proyecto](1.%20Documentaci%C3%B3n/02_Plan_del_Proyecto_GP2.md) · [Actas de reunión](1.%20Documentaci%C3%B3n/03_Actas_de_Reunion_y_Avance_GP2.md) · [Solicitudes de cambio](1.%20Documentaci%C3%B3n/04_Registro_Solicitudes_de_Cambio_GP3.md) · [Acta de aceptación](1.%20Documentaci%C3%B3n/05_Acta_de_Aceptacion_del_Cliente_GP4.md)
-* **Ingeniería y Calidad (IS / QA):** [Especificación de requisitos (SRS)](1.%20Documentaci%C3%B3n/15_Especificacion_Requisitos_Software_IS2.md) · [Arquitectura de software](1.%20Documentaci%C3%B3n/13_Documento_Arquitectura_Software_IS3.md) · [Matriz de trazabilidad](1.%20Documentaci%C3%B3n/14_Matriz_Trazabilidad_Tecnica_IS3.md) · [Informe de pruebas (PDF)](1.%20Documentaci%C3%B3n/09_Informe_Pruebas_ISO_COMPASS.pdf)
-* **Manuales, Caso Piloto y Defensa:** [Manual de usuario (PDF)](1.%20Documentaci%C3%B3n/06_Manual_de_Usuario_ISO_COMPASS.pdf) · [Manual técnico (PDF)](1.%20Documentaci%C3%B3n/07_Manual_Tecnico_ISO_COMPASS.pdf) · [Informe técnico (PDF)](1.%20Documentaci%C3%B3n/08_Informe_Tecnico_ISO_COMPASS.pdf) · [Evaluación piloto AndesTech (PDF)](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.pdf) ([CSV](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.csv)) · [Presentación (PPTX)](1.%20Documentaci%C3%B3n/11_Defensa_ISO_COMPASS.pptx) · [Paquete de evidencias (ZIP)](1.%20Documentaci%C3%B3n/12_Evidencias_GP_IS_v2.zip)
-* **Integridad Académica:** [Declaración de uso de IA](1.%20Documentaci%C3%B3n/17_Declaracion_Uso_IA.md) · [Referencias APA](1.%20Documentaci%C3%B3n/18_Referencias_APA.md)
+| Entregable | Acceso |
+| --- | --- |
+| 1. Código fuente e historial | [Repositorio](https://github.com/Jdquimbiulco/ISO-COMPASS) y [commits de main](https://github.com/Jdquimbiulco/ISO-COMPASS/commits/main/). |
+| 2. Aplicación y usuario de prueba | [ISO-COMPASS en Vercel](https://iso-compass.vercel.app) y cuenta indicada en la sección de acceso. |
+| 3. Informe técnico | [Informe técnico en PDF](1.%20Documentaci%C3%B3n/08_Informe_Tecnico_ISO_COMPASS.pdf). |
+| 4. Evidencias del Perfil Básico | [Carpeta comprimida](1.%20Documentaci%C3%B3n/12_Evidencias_GP_IS_v2.zip), [informe de pruebas](1.%20Documentaci%C3%B3n/09_Informe_Pruebas_ISO_COMPASS.pdf) y [acta de aceptación pendiente de firma](1.%20Documentaci%C3%B3n/05_Acta_de_Aceptacion_del_Cliente_GP4.md). |
+| 5. Manuales | [Manual de usuario](1.%20Documentaci%C3%B3n/06_Manual_de_Usuario_ISO_COMPASS.pdf) y [manual técnico de instalación](1.%20Documentaci%C3%B3n/07_Manual_Tecnico_ISO_COMPASS.pdf). |
+| 6. Evaluación de ejemplo | Seguimiento ficticio de AndesTech generado por ISO-COMPASS. [PDF](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.pdf), [Excel](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.xlsx) y [CSV](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.csv). |
+| 7. Defensa | [Presentación de 10 minutos con notas para cuatro expositores](1.%20Documentaci%C3%B3n/11_Defensa_ISO_COMPASS.pptx). |
+
+Fuentes editables. [Enunciado](1.%20Documentaci%C3%B3n/01_Enunciado_%20del_Trabajo_GP1.md), [plan](1.%20Documentaci%C3%B3n/02_Plan_del_Proyecto_GP2.md), [actas](1.%20Documentaci%C3%B3n/03_Actas_de_Reunion_y_Avance_GP2.md), [cambios](1.%20Documentaci%C3%B3n/04_Registro_Solicitudes_de_Cambio_GP3.md), [requisitos](1.%20Documentaci%C3%B3n/15_Especificacion_Requisitos_Software_IS2.md), [arquitectura](1.%20Documentaci%C3%B3n/13_Documento_Arquitectura_Software_IS3.md), [trazabilidad](1.%20Documentaci%C3%B3n/14_Matriz_Trazabilidad_Tecnica_IS3.md), [detalle de pruebas](1.%20Documentaci%C3%B3n/16_Informe_Pruebas_Automatizadas_IS5.md), [declaración de uso de IA](1.%20Documentaci%C3%B3n/17_Declaracion_Uso_IA.md) y [referencias](1.%20Documentaci%C3%B3n/18_Referencias_APA.md).

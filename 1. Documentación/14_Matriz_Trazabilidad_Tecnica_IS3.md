@@ -51,3 +51,7 @@
 | Caso borde $(T - NA) \le 0 \implies 0.00\%$ (sin `NaN`) | Sección 4.5 | Guardas en `calculateCompliance` y pruebas CP en `tests/unit/compliance-calculator.test.ts` y `tests/compliance-calculator.test.mjs` |
 | Prohibición de redistribuir PDFs de pago ISO | Sección 4.7 | Campo `accessType` (`FREE` vs `ISO_PAID` vs `INSTITUTIONAL`), sin binarios PDF en repo, aviso legal en `normas/[code]/page.tsx` |
 | Extensibilidad a otras familias (ej. ISO 9001, ISO/IEC 25010) | Sección 4.1 | Modelo `Family` desacoplado en `prisma/schema.prisma` y CRUD en `src/services/admin.service.ts`; la biblioteca dibuja un mapa por cada familia registrada |
+
+## Revisión del 13 de diciembre de 2026
+
+En main (65c4bd7), la interfaz de Administración se implementa en `src/components/admin/admin-workspace.tsx`, con las vistas Usuarios y roles y Familias y normas. Las acciones siguen pasando por `/api/admin` y AdminService con autorización del lado del servidor.

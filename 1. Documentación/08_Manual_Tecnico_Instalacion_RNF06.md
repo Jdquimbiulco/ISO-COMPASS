@@ -168,3 +168,7 @@ Al ejecutar `npm run db:seed` (o mediante los usuarios de respaldo), se disponen
 | `npx prisma db push` falla o se queda colgado en puerto `6543` | Se está usando la URL del pooler PgBouncer para operaciones DDL de Prisma. | Asegure que `DIRECT_URL` apunte al puerto `5432` y esté declarada en `prisma/schema.prisma`. |
 | `npm test` muestra `ℹ tests 0` en Windows PowerShell | PowerShell pasa las comillas simples literales `'tests/**/*.test.mjs'` a `node --test`. | Ejecute `node --test tests/compliance-calculator.test.mjs` directamente. |
 | Error `EPERM: operation not permitted` en Windows al correr `npm install` | Bloqueo temporal de archivo por antivirus o OneDrive durante sincronización. | Cierre procesos Node previos, pause brevemente la sincronización si aplica y vuelva a ejecutar `npm install`. |
+
+## Revisión de entrega del 13 de diciembre de 2026
+
+La versión de entrega es 2.0.0 en main (revisión funcional 65c4bd7). La instancia verificada está en [Vercel](https://iso-compass.vercel.app). Consulta el [manual técnico vigente en PDF](07_Manual_Tecnico_ISO_COMPASS.pdf) para instalar, ejecutar las pruebas y preparar la cuenta de demostración.

@@ -215,3 +215,7 @@ sequenceDiagram
 | **Persistencia y ORM** | PostgreSQL (Supabase) + Prisma 5.22 (`relationJoins`) | Integridad referencial estricta entre familias, normas, evaluaciones y evidencias; migraciones reproducibles y dualidad `DATABASE_URL` (PgBouncer puerto 6543) + `DIRECT_URL` (puerto 5432). |
 | **Seguridad** | `bcryptjs` + Crypto HMAC-SHA256 | Cifrado unidireccional de contraseñas y firma de sesión sin exposición de secretos al navegador (`RNF-03`). |
 | **Pruebas y CI** | `node:test` + GitHub Actions | 77 pruebas automatizadas (`npm test`, ejecutadas con `tsx --test`): unitarias en `tests/unit/` (fórmula, estados, brechas, RBAC, catálogo, capítulos y reportes) e integración en `tests/integration/report-pipeline.test.ts` con el piloto AndesTech. `.github/workflows/ci.yml` corre las pruebas y `npm run build`. |
+
+## Revisión del 13 de diciembre de 2026
+
+En main (65c4bd7), la interfaz de Administración se implementa en `src/components/admin/admin-workspace.tsx`, con las vistas Usuarios y roles y Familias y normas. Las acciones siguen pasando por `/api/admin` y AdminService con autorización del lado del servidor.

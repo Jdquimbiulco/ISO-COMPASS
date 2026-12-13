@@ -22,3 +22,10 @@ Según la práctica **GP.6** del Perfil Básico de ISO/IEC 29110-5-1-2, toda sol
 | :---: | :--- | :--- | :--- | :--- |
 | **AC-001** | Latencia variable en la primera consulta al pooler remoto de Supabase cuando la base entra en reposo. | Conexión fría en plan gratuito de nube o entornos sin salida a puerto 5432. | Se implementó sincronización híbrida en `StandardsService`, `AuthService` y `AdminService` con fallback instantáneo al catálogo semilla tipado (<50ms), garantizando el cumplimiento estricto de **RNF-04 (< 2 segundos)**. | Verificado con `npm test` y pruebas de carga en navegador. |
 | **AC-002** | Hash bcrypt de ejemplo en el primer borrador de `seed.ts` no coincidía con la cadena `Password123!`. | Hash placeholder copiado durante el diseño inicial del esquema. | Se generó un hash bcrypt real de costo 10 (`$2a$10$rVlPBUtgbHPNnlJscdZWi.3WIRcjLmjfa5KxqhTnKHbRNTAKRQuGG`) verificado con `bcryptjs.compareSync` y pruebas unitarias automatizadas. | Verificado al 100% en `tests/compliance-calculator.test.mjs`. |
+
+## Seguimiento del 13 de diciembre de 2026
+
+| Referencia | Implementación en main (65c4bd7) | Evidencia |
+| --- | --- | --- |
+| SC-002 | Administración separa Usuarios y roles de Familias y normas. Para cambiar de cuenta se cierra sesión y se vuelve a ingresar. | Componente de administración y manual de usuario. |
+| M6 | La aplicación exporta PDF, Excel y CSV. Excel incorpora resumen, matriz de brechas y detalle por ítem. | Casos RP-01 a RP-09 y exportaciones del piloto. |

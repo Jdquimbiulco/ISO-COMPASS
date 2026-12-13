@@ -1,8 +1,8 @@
 # INFORME DE PRUEBAS AUTOMATIZADAS
 **Código de Producto de Trabajo:** `IS-PRU-001` (Actividades IS.4 e IS.5 — ISO/IEC 29110-5-1-2)  
 **Sistema:** ISO-COMPASS — Sistema «ISO-Guía 29110»  
-**Versión probada:** final (rama `Version_Final`)  
-**Fecha de ejecución:** diciembre de 2026  
+**Versión probada:** 2.0.0, rama main, revisión funcional 65c4bd7<br>
+**Fecha de repetición:** 13 de diciembre de 2026<br>
 **Responsable:** Alex Cuzco (Analista y Diseñador, AN / DIS)  
 **Revisión:** Martín Cordero (Líder Técnico, LT)
 
@@ -17,7 +17,7 @@ Este informe registra las pruebas automatizadas de la versión final de ISO-COMP
 | Elemento | Valor |
 | :--- | :--- |
 | Ejecutor | `node:test`, lanzado con `tsx --test` (lee TypeScript sin compilar) |
-| Node.js | 20 o superior (verificado con 24.22) |
+| Node.js | 20 o superior, suite repetida en Windows con Node.js 24.15.0 |
 | Comando | `npm test` |
 | Integración continua | `.github/workflows/ci.yml`: instala, genera Prisma, corre `npm test` y `npm run build` en cada push |
 | Datos | Las pruebas no usan base de datos. La integración arma en memoria la evaluación demostrativa de AndesTech Solutions con `tests/helpers/andestech-fixture.ts`, que replica los dos ciclos del seed demostrativo. |
@@ -31,7 +31,7 @@ Este informe registra las pruebas automatizadas de la versión final de ISO-COMP
 | Fallidas | 0 |
 | Omitidas | 0 |
 | Grupos (suites) | 10 |
-| Duración aproximada | 1 s |
+| Duración de esta ejecución | 8,45 s |
 
 ```
 ℹ tests 77
@@ -67,9 +67,9 @@ Este informe registra las pruebas automatizadas de la versión final de ISO-COMP
 | INT-05 | PDF, Excel y CSV | Los tres se generan y repiten el porcentaje del tablero | ✔ |
 | INT-06 | Evaluación a medias | Los ítems sin calificar cuentan en T; estado «En inicio» | ✔ |
 
-## 5. Prueba manual de extremo a extremo
+## 5. Prueba manual de extremo a extremo anterior
 
-Se compiló el sistema en modo producción (`next build` y `next start`) contra una base PostgreSQL local cargada con el seed demostrativo. Después se recorrió con los tres roles.
+Este recorrido histórico se conserva como referencia de la versión anterior. Se compiló el sistema en modo producción (`next build` y `next start`) contra una base PostgreSQL local cargada con el seed demostrativo. Después se recorrió con los tres roles.
 
 | Escenario | Resultado |
 | :--- | :--- |
@@ -94,7 +94,7 @@ Se compiló el sistema en modo producción (`next build` y `next start`) contra 
 
 ## 7. Conclusión
 
-Las 77 pruebas automatizadas pasan y la prueba manual confirma el comportamiento por rol, el cálculo de cumplimiento y las tres exportaciones. Con esto la versión final cumple los criterios de aceptación de la especificación. La validación con el cliente sigue pendiente de la firma del docente (IS.2.4).
+La revisión de main indicada superó 77 pruebas. En Vercel se comprobó la biblioteca pública y el acceso del Evaluador a Evaluaciones y Reportes. Se regeneraron el PDF, el Excel y el CSV con el exportador de la aplicación y los datos ficticios de AndesTech. La aceptación del cliente sigue pendiente de la firma del docente.
 
 | Rol | Nombre | Firma | Fecha |
 | :--- | :--- | :--- | :--- |
