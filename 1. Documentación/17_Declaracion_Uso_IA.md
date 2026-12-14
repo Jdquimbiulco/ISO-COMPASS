@@ -14,7 +14,7 @@ La guía de la actividad pide declarar el uso de herramientas de inteligencia ar
 | Herramienta | Proveedor | Uso |
 | :--- | :--- | :--- |
 | Claude (Claude Code, extensión de VS Code) | Anthropic | Apoyo en programación, pruebas automatizadas, integración de ramas y redacción de borradores de documentación técnica. |
-| *Completar si aplica* | | |
+ | |
 
 ## 3. Tareas en las que se usó IA
 
@@ -25,7 +25,7 @@ La guía de la actividad pide declarar el uso de herramientas de inteligencia ar
 | Pruebas automatizadas unitarias y de integración | `tests/unit/`, `tests/integration/`, `tests/helpers/` | Alex Cuzco | Revisión de cada caso frente a la guía; 74 pruebas pasan |
 | Mejoras de rendimiento y de sesión | `auth.service.ts`, `evaluation.service.ts`, `schema.prisma` | Alex Cuzco | Medición de tiempos antes y después |
 | Borradores de documentación técnica | Documentos 13 a 18 de esta carpeta | Alex Cuzco | Lectura completa y contraste con el código |
-| *Completar por cada integrante* | | | |
+ | | |
 
 ## 4. Tareas hechas sin IA
 
@@ -49,4 +49,4 @@ La guía de la actividad pide declarar el uso de herramientas de inteligencia ar
 | Juan Quimbiulco | Gestor del Proyecto (GP) | |
 | Martín Cordero | Líder Técnico (LT) | |
 | Alex Cuzco | Analista y Diseñador (AN / DIS) | |
-| Stiven Díaz | | |
+| Stiven Díaz |Programador | |
