@@ -163,10 +163,10 @@ Revisión del 13 de diciembre de 2026 basada en [main, commit 65c4bd7](https://g
 | --- | --- |
 | 1. Código fuente e historial | [Repositorio](https://github.com/Jdquimbiulco/ISO-COMPASS) y [commits de main](https://github.com/Jdquimbiulco/ISO-COMPASS/commits/main/). |
 | 2. Aplicación y usuario de prueba | [ISO-COMPASS en Vercel](https://iso-compass.vercel.app) y cuenta indicada en la sección de acceso. |
-| 3. Informe técnico | [Informe técnico en PDF](1.%20Documentaci%C3%B3n/08_Informe_Tecnico_ISO_COMPASS.pdf). |
+| 3. Informe técnico | [Informe técnico final en PDF (APA 7)](1.%20Documentaci%C3%B3n/Informe_Tecnico_ISO_COMPASS_APA7.pdf). |
 | 4. Evidencias del Perfil Básico | [Carpeta comprimida](1.%20Documentaci%C3%B3n/12_Evidencias_GP_IS_v2.zip), [informe de pruebas](1.%20Documentaci%C3%B3n/09_Informe_Pruebas_ISO_COMPASS.pdf) y [acta de aceptación pendiente de firma](1.%20Documentaci%C3%B3n/05_Acta_de_Aceptacion_del_Cliente_GP4.md). |
 | 5. Manuales | [Manual de usuario](1.%20Documentaci%C3%B3n/06_Manual_de_Usuario_ISO_COMPASS.pdf) y [manual técnico de instalación](1.%20Documentaci%C3%B3n/07_Manual_Tecnico_ISO_COMPASS.pdf). |
 | 6. Evaluación de ejemplo | Seguimiento ficticio de AndesTech generado por ISO-COMPASS. [PDF](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.pdf), [Excel](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.xlsx) y [CSV](1.%20Documentaci%C3%B3n/10_AndesTech_Piloto.csv). |
-| 7. Defensa | [Presentación de 10 minutos con notas para cuatro expositores](1.%20Documentaci%C3%B3n/11_Defensa_ISO_COMPASS.pptx). |
+| 7. Defensa | [Presentación final en PDF](1.%20Documentaci%C3%B3n/ISO-COMPASS%202.0%20-%20Equipo%20y%20tecnolog%C3%ADas.pptx.pdf). |
 
 Fuentes editables. [Enunciado](1.%20Documentaci%C3%B3n/01_Enunciado_%20del_Trabajo_GP1.md), [plan](1.%20Documentaci%C3%B3n/02_Plan_del_Proyecto_GP2.md), [actas](1.%20Documentaci%C3%B3n/03_Actas_de_Reunion_y_Avance_GP2.md), [cambios](1.%20Documentaci%C3%B3n/04_Registro_Solicitudes_de_Cambio_GP3.md), [requisitos](1.%20Documentaci%C3%B3n/15_Especificacion_Requisitos_Software_IS2.md), [arquitectura](1.%20Documentaci%C3%B3n/13_Documento_Arquitectura_Software_IS3.md), [trazabilidad](1.%20Documentaci%C3%B3n/14_Matriz_Trazabilidad_Tecnica_IS3.md), [detalle de pruebas](1.%20Documentaci%C3%B3n/16_Informe_Pruebas_Automatizadas_IS5.md), [declaración de uso de IA](1.%20Documentaci%C3%B3n/17_Declaracion_Uso_IA.md) y [referencias](1.%20Documentaci%C3%B3n/18_Referencias_APA.md).
